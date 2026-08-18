@@ -44,7 +44,7 @@
     "@angular/router": "^17.3.9",
     "@microsoft/signalr": "^8.0.0",
     "@ng-bootstrap/ng-bootstrap": "^16.0.0",
-    "@ng-matero/extensions": "^17.3.2",
+    "@ng-matero/extensions": "^17.4.1",
     "@ng-matero/extensions-moment-adapter": "^17.1.2",
     "@ngx-formly/core": "^6.3.0",
     "@ngx-formly/material": "^6.3.0",
