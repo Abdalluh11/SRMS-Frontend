@@ -1,0 +1,29 @@
+// :host {
+//   display: block;
+// }
+
+// .crud-page {
+//   display: flex;
+//   flex-direction: column;
+//   gap: 1.5rem;
+// }
+
+:host {
+  display: block;
+}
+
+.crud-page {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 1.5rem;
+}
+
+.form-card {
+  border-radius: 16px;
+
+  border: none;
+
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}

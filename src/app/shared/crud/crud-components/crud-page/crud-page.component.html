@@ -1,0 +1,153 @@
+<!-- <div class="crud-page">
+  <app-crud-toolbar
+    [title]="title()"
+    [entityName]="entityName()"
+    [icon]="icon()"
+    [search]="search()"
+    [totalCount]="totalCount()"
+    (searchChanged)="onSearch($event)"
+  >
+  </app-crud-toolbar>
+
+  @if (successMessage()) {
+    <app-crud-alert type="success" [message]="successMessage()"> </app-crud-alert>
+  }
+
+  @if (errorMessage()) {
+    <app-crud-alert type="danger" [message]="errorMessage()"> </app-crud-alert>
+  }
+
+  <app-crud-form
+    [fields]="fields()"
+    [model]="model()"
+    [editMode]="editMode()"
+    [entityName]="entityName()"
+    (save)="save.emit()"
+    (cancel)="cancel.emit()"
+  >
+  </app-crud-form>
+
+  <app-crud-table
+    [columns]="columns()"
+    [items]="items()"
+    [loading]="loading()"
+    (edit)="edit.emit($event)"
+    (delete)="delete.emit($event)"
+  >
+  </app-crud-table>
+
+  <app-crud-pagination
+    [pageNumber]="pageNumber()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (previous)="previousPage()"
+    (next)="nextPage()"
+  >
+  </app-crud-pagination>
+</div>
+
+
+
+
+
+
+
+
+
+
+<div class="crud-page" dir="rtl">
+  <app-crud-toolbar
+    [title]="title()"
+    [entityName]="entityName()"
+    [icon]="icon()"
+    [totalCount]="totalCount()"
+    [search]="search()"
+    (searchChanged)="searchChanged.emit($event)"
+    (create)="create.emit()"
+  >
+  </app-crud-toolbar>
+
+  <div class="card form-card">
+    <div class="card-body">
+      <app-crud-form
+        [fields]="fields()"
+        [model]="model()"
+        [entityName]="entityName()"
+        [editMode]="editMode()"
+        (save)="save.emit($event)"
+        (cancel)="cancel.emit()"
+      >
+      </app-crud-form>
+    </div>
+  </div>
+
+  <app-crud-table
+    [columns]="columns()"
+    [items]="items()"
+    [loading]="loading()"
+    (edit)="edit.emit($event)"
+    (delete)="delete.emit($event)"
+  >
+  </app-crud-table>
+
+  <app-crud-pagination
+    [currentPage]="currentPage()"
+    [totalPages]="totalPages()"
+    [totalCount]="totalCount()"
+    [hasPreviousPage]="hasPreviousPage()"
+    [hasNextPage]="hasNextPage()"
+    (pageChanged)="pageChanged.emit($event)"
+  >
+  </app-crud-pagination>
+</div>
+
+<div class="crud-container" dir="rtl">
+  <app-crud-toolbar
+    [title]="title()"
+    [entityName]="entityName()"
+    [totalCount]="totalCount()"
+    [search]="search()"
+    (searchChanged)="searchChanged.emit($event)"
+    (create)="create.emit()"
+  />
+-->
+
+<!-- <div class="crud-form-wrapper"> -->
+<!--
+<app-crud-toolbar
+  [title]="title()"
+  [entityNameToolBar]="entityNameToolBar()"
+  [icon]="icon()"
+  [totalCount]="totalCount()"
+  [search]="search()"
+  (searchChanged)="searchChanged.emit($event)"
+  (create)="create.emit()"
+>
+</app-crud-toolbar>
+<app-crud-form
+  [fields]="fields()"
+  [model]="model()"
+  [entityName]="entityName()"
+  [editMode]="editMode()"
+  (save)="save.emit($event)"
+  (cancel)="cancel.emit()"
+>
+</app-crud-form>
+<app-crud-table
+  [fields]="fields()"
+  [items]="items()"
+  [loading]="loading()"
+  (delete)="delete.emit($event)"
+>
+</app-crud-table>
+
+<app-crud-pagination
+  [currentPage]="currentPage()"
+  [pageSize]="pageSize()"
+  [totalPages]="totalPages()"
+  [totalCountPagination]="totalCountPagination()"
+  [hasPreviousPage]="hasPreviousPage()"
+  [hasNextPage]="hasNextPage()"
+  (pageChanged)="pageChanged.emit($event)"
+>
+</app-crud-pagination> -->

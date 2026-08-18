@@ -1,0 +1,55 @@
+@use '../department-employee/department-employee/department-employee.component.scss';
+
+.image-picker {
+  width: 120px;
+  height: 120px;
+  display: block;
+  cursor: pointer;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.form-group {
+  font-size: 0.8rem;
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+  border-radius: 6px !important;
+  // padding: 0.5rem 1rem !important;
+  display: flex;
+  padding: 0;
+  flex-direction: row;
+  margin: 0;
+  justify-content: space-between;
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.heightWide {
+  height: 550px;
+}
+
+.crud-toolbar {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 10%;
+
+  background: white;
+
+  border-radius: 20px;
+
+  margin-bottom: 20px;
+}

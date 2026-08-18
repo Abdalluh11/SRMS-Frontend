@@ -1,0 +1,138 @@
+.menu-builder-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  direction: rtl;
+}
+.header-section,
+.actions-section {
+  margin-bottom: 20px;
+}
+.tools-panel {
+  width: 300px;
+  background: #f4f4f4;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.builder-container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+.btn.btn-primary {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.btn.btn-success {
+  width: 100%;
+}
+.canvas-panel {
+  flex-grow: 1;
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 8px;
+}
+.menu-list {
+  min-height: 200px;
+  background: #fafafa;
+  padding: 10px;
+  border: 2px dashed #ccc;
+}
+.menu-item-box {
+  background: white;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+.onediv {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.towdiv {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #e9ecef;
+  padding: 5px;
+}
+.oneinput {
+  border: none;
+  background: transparent;
+  font-weight: bold;
+}
+.btn.btn-sm.btn-primary {
+  margin-right: 5px;
+}
+.threediv {
+  padding: 10px;
+  min-height: 30px;
+}
+.fourdiv {
+  background: #fff;
+  padding: 5px;
+  margin: 5px 0;
+  border: 1px dashed #bbb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.inputfour {
+  border: none;
+}
+.menu-item-card {
+  border: 1px solid #ccc;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  background: #f9f9f9;
+}
+.group-card {
+  border-right: 5px solid #007bff;
+}
+.link-card {
+  border-right: 5px solid #28a745;
+  display: flex;
+  gap: 10px;
+}
+.children-list {
+  margin-top: 15px;
+  padding-right: 20px;
+  border-right: 2px dashed #ccc;
+}
+.child-card {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  flex: 1;
+}
+button {
+  padding: 8px 15px;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  background: #007bff;
+  color: white;
+  margin-left: 5px;
+}
+.btn-danger {
+  background: #dc3545;
+}
+.btn-add-child {
+  background: #17a2b8;
+  margin-top: 10px;
+}
+.btn-save {
+  background: #28a745;
+  font-size: 18px;
+  padding: 10px 20px;
+  width: 100%;
+}

@@ -1,0 +1,69 @@
+<div class="designer-wrapper">
+  <!-- شريط التحكم -->
+  <div class="toolbar">
+    <mat-form-field appearance="outline">
+      <mat-label>اختر الدور (Role)</mat-label>
+      <mat-select [(value)]="selectedRoleId" (selectionChange)="onRoleChange()">
+        <mat-option *ngFor="let role of roles" [value]="role.id">
+          {{ role.name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      mat-raised-button
+      color="primary"
+      [disabled]="!selectedRoleId"
+      (click)="createNewGroup()"
+    >
+      + إضافة مجموعة (UL)
+    </button>
+  </div>
+
+  <div class="designer-layout" *ngIf="selectedRoleId">
+    <!-- العمود الأيسر: قائمة الصفحات -->
+    <div class="source-panel">
+      <h3>الصفحات المتاحة</h3>
+      <div
+        cdkDropList
+        [cdkDropListData]="availablePages"
+        [cdkDropListConnectedTo]="connectedTo"
+        class="page-list"
+      >
+        <div class="page-card" *ngFor="let page of availablePages" cdkDrag>
+          <mat-icon>insert_drive_file</mat-icon>
+          {{ page.path }}
+        </div>
+      </div>
+    </div>
+
+    <!-- العمود الأيمن: هيكل السايدبار -->
+    <div class="target-panel">
+      <h3>تصميم السايدبار الحالي</h3>
+
+      <div *ngFor="let group of roleGroups" class="group-container">
+        <div class="group-header">
+          <mat-icon>{{ group.icon }}</mat-icon>
+          <span>{{ group.titleEn }}</span>
+        </div>
+
+        <div
+          cdkDropList
+          [id]="'group-' + group.id"
+          [cdkDropListData]="group.pages"
+          (cdkDropListDropped)="onDrop($event, group.id)"
+          class="group-drop-zone"
+        >
+          <div class="assigned-page" *ngFor="let p of group.pages" cdkDrag>
+            <mat-icon>link</mat-icon>
+            {{ p.titleEn }}
+          </div>
+
+          <div class="empty-placeholder" *ngIf="!group.pages || group.pages.length === 0">
+            اسحب الصفحات هنا...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

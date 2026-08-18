@@ -1,0 +1,54 @@
+/* You can add global styles to this file, and also import other style files */
+@use 'app/theme/style';
+@use 'styles/themes';
+@use 'styles/custom';
+@use 'styles/grid';
+@use 'styles/helpers';
+@use 'styles/plugins';
+// @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap;');
+@use 'app/theme/style/transitions';
+@use 'app/theme/style/badge';
+@use 'app/theme/style/colors';
+// لوحة الألوان الفاخرة وثوابت التصميم
+$primary-grad: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+$secondary-grad: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+$slate-50: #f8fafc;
+$slate-100: #f1f5f9;
+$slate-200: #e2e8f0;
+$slate-700: #334155;
+$slate-800: #1e293b;
+$accent-color: #4f46e5;
+$danger-color: #ef4444;
+$success-color: #10b981;
+$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+$shadow-md:
+  0 4px 6px -1px rgba(0, 0, 0, 0.05),
+  0 2px 4px -2px rgba(0, 0, 0, 0.05);
+$shadow-lg:
+  0 10px 25px -5px rgba(0, 0, 0, 0.05),
+  0 8px 10px -6px rgba(0, 0, 0, 0.05);
+$transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+* {
+  // font-family: 'Readex Pro', sans-serif;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  // font-family: 'Noto Naskh Arabic', serif;
+  // font-family: 'Alexandria', sans-serif;
+  // font-family: 'Tajawal', sans-serif;
+  // font-optical-sizing: auto;
+}
+
+.rounded-dialog .mat-mdc-dialog-container {
+  border-radius: 50px;
+  background-color: red;
+}
+
+.my-dialog .mdc-dialog__surface {
+  background-color: rgb(246, 225, 237) !important;
+  border-radius: 50px !important;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+  margin-bottom: 2rem;
+  border-right: 5px solid var(--sidemenu-active-heading-text-color, 10%);
+  border-left: 5px solid var(--sidemenu-active-heading-text-color);
+}

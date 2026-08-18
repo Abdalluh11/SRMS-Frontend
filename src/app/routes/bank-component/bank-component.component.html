@@ -1,0 +1,98 @@
+<div class="container-fluid py-4 px-lg-5" dir="rtl">
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="crud-toolbar">
+    <app-crud-toolbar
+      title="إدارة البنوك"
+      entityNameToolBar="إدارة البنوك"
+      icon="bi bi-collection"
+      [totalCount]="totalCount()"
+      [search]="searchQuery()"
+      (searchChanged)="searchQuery.set($event)"
+    />
+    <btn-excel [data]="filteredBanks()" fileName="البنوك"> </btn-excel>
+    <div class="form-buttons">
+      <button class="btn btn-primary" (click)="save()">
+        {{ isEditMode() ? 'تحديث البيانات' : 'إضافة ' }}
+      </button>
+      @if (isEditMode()) {
+        <button class="btn btn-light" (click)="resetForm()">إلغاء</button>
+      }
+    </div>
+  </div>
+  <section class="form-section">
+    <div class="action-card">
+      <div class="card-header">
+        <div>
+          <h3>{{ isEditMode() ? 'تعديل البنك الحالي' : 'إضافة بنك جديد' }}</h3>
+          @if (isEditMode()) {
+            <span class="edit-badge">وضع التعديل: </span>
+          }
+        </div>
+        <label class="image-picker badge" [style.background-image]="'url(' + imageUrl() + ')'">
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+        </label>
+      </div>
+
+      <div class="form-group">
+        <div>
+          <label>Secret Key</label>
+          <input
+            type="text"
+            [id]="formData().secretKey"
+            [ngModel]="formData().secretKey"
+            (ngModelChange)="updateField('secretKey', $event)"
+            placeholder="الرقم السري"
+          />
+        </div>
+        <div>
+          <label>Balance</label>
+          <input
+            type="number"
+            [ngModel]="formData().balance"
+            (ngModelChange)="updateField('balance', $event)"
+            placeholder="الرصيد"
+          />
+        </div>
+        <div>
+          <label>Name</label>
+          <input
+            type="text"
+            [ngModel]="formData().name"
+            (ngModelChange)="updateField('name', $event)"
+            placeholder="اسم البنك "
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <app-crud-table
+    class="heightWide"
+    [fields]="fields"
+    [items]="filteredBanks()"
+    [loading]="loading()"
+    (edit)="editbank($event)"
+    (delete)="deletebank($event.bankId!)"
+  />
+
+  <app-crud-pagination
+    [currentPage]="pageNumber()"
+    [pageSize]="pageSize()"
+    [totalPages]="totalPages()"
+    [totalCountPagination]="totalCount()"
+    [hasPreviousPage]="pageNumber() > 1"
+    [hasNextPage]="pageNumber() < totalPages()"
+    (pageChanged)="changePage($event)"
+  />
+</div>

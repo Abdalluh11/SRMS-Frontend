@@ -1,0 +1,126 @@
+// :host {
+//   display: block;
+// }
+
+// .crud-toolbar {
+//   border-radius: 16px;
+// }
+
+// .icon-box {
+//   width: 45px;
+
+//   height: 45px;
+
+//   border-radius: 12px;
+
+//   display: flex;
+
+//   align-items: center;
+
+//   justify-content: center;
+
+//   background: #f1f5ff;
+
+//   font-size: 20px;
+
+//   color: #0d6efd;
+// }
+
+// input {
+//   min-width: 250px;
+// }
+
+// @media (max-width: 768px) {
+//   input {
+//     width: 100%;
+//   }
+// }
+
+@use '../../../../routes/department-employee/department-employee/department-employee.component.scss';
+.crud-toolbar {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 20px;
+
+  // padding: 20px;
+
+  background: white;
+
+  border-radius: 20px;
+
+  // margin-bottom: 20px;
+}
+
+.toolbar-title {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+.icon-box {
+  width: 55px;
+
+  height: 55px;
+
+  border-radius: 15px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: #eef2ff;
+
+  font-size: 25px;
+
+  color: #2563eb;
+}
+
+.toolbar-title h2 {
+  margin: 0;
+
+  font-size: 22px;
+
+  font-weight: 700;
+}
+
+.toolbar-title span {
+  color: #777;
+
+  font-size: 14px;
+}
+
+.toolbar-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.toolbar-actions input {
+  width: 300px;
+}
+
+@media (max-width: 768px) {
+  .crud-toolbar {
+    flex-direction: column;
+
+    align-items: stretch;
+  }
+
+  .toolbar-actions {
+    flex-direction: column;
+  }
+
+  .toolbar-actions input {
+    width: 100%;
+  }
+}

@@ -1,0 +1,150 @@
+<div class="container-fluid py-4 px-lg-5" dir="rtl">
+  <page-header class="bg-green-600"></page-header>
+
+  <header class="main-header">
+    <div class="header-content">
+      <div>
+        <div class="col-md-6">
+          <div class="d-flex justify-content-md-end align-items-center gap-3">
+            <div
+              class="badge bg-white text-dark shadow-sm p-3 rounded-4 border d-flex align-items-center"
+            >
+              <i class="bi bi-collection text-primary fs-5 me-2"></i>
+              <div>
+                <span class="text-muted d-block" style="font-size: 11px">إجمالي الأقسام</span>
+                <strong class="fs-6">{{ totalCount() }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h1><i class="icon-shield"></i>إدارة أقسام الموظفين</h1>
+      </div>
+      <div class="search-wrapper">
+        <input
+          type="text"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="بحث سريع عن قسم..."
+        />
+
+        <span class="search-icon">🔍</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <section class="form-section">
+      <div class="action-card">
+        <div class="card-header">
+          <h3>{{ isEditMode() ? 'تعديل القسم الحالي' : 'إضافة قسم جديد' }}</h3>
+          @if (isEditMode()) {
+            <span class="edit-badge">وضع التعديل: {{ formData().name }}</span>
+          }
+        </div>
+        <div class="form-group">
+          <input
+            type="text"
+            [(ngModel)]="formData().name"
+            placeholder="مثال: تقنية المعلومات، الموارد البشرية..."
+          />
+          <div class="form-buttons">
+            <button class="btn btn-primary" (click)="save()">
+              {{ isEditMode() ? 'تحديث البيانات' : 'إضافة القسم' }}
+            </button>
+            @if (isEditMode()) {
+              <button class="btn btn-light" (click)="resetForm()">إلغاء</button>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light text-secondary text-uppercase fs-7">
+          <tr>
+            <th class="py-3 px-4" style="width: 15%"># المعرف</th>
+            <th class="py-3" style="width: 55%">اسم القسم</th>
+            <th class="py-3 px-4 text-center" style="width: 30%">العمليات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="3" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted small mt-2 mb-0">جاري جلب البيانات، بانتظار الرد...</p>
+              </td>
+            </tr>
+          } @else {
+            @for (dept of filteredDepartments(); track dept.id) {
+              <tr class="tr-border">
+                <td class="px-4">
+                  <span class="badge bg-light text-secondary border px-2.5 py-1.5 fw-bold"
+                    >#{{ dept.id }}</span
+                  >
+                </td>
+                <td>
+                  <span class="fw-bold text-dark fs-6">{{ dept.name }}</span>
+                </td>
+                <td class="px-4 text-center">
+                  <div class="btn-group shadow-sm rounded-pill overflow-hidden border">
+                    <button class="btn-white text-primary" (click)="editDept(dept)" title="تعديل">
+                      <i class="bi bi-pencil-fill me-1"></i> تعديل
+                    </button>
+                    <button
+                      class="btn-white text-danger"
+                      (click)="deleteDept(dept.id!)"
+                      title="حذف"
+                    >
+                      <i class="bi bi-trash-fill me-1"></i> حذف
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="text-center py-5">
+                  <div class="empty-state py-4">
+                    <i class="bi bi-folder2-open text-muted display-4 d-block mb-3"></i>
+                    <h6 class="fw-bold text-secondary">لا توجد سجلات متاحة</h6>
+                    <p class="text-muted small mb-0">قم بإضافة قسم جديد لكي يظهر هنا في الجدول.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr />
+
+  <hr />
+
+  <div class="card border-0 shadow-custom rounded-4 p-3 bg-white" *ngIf="totalCount() > 0">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <button
+        class="btn btn-light border px-4 py-2 fw-semibold text-secondary d-flex align-items-center"
+        [disabled]="pageNumber() === 1"
+        (click)="changePage(pageNumber() - 1)"
+      >
+        <i class="bi bi-arrow-right ms-2"></i> السابق
+      </button>
+
+      <div class="text-muted small fw-semibold bg-light px-3 py-2 rounded-pill border">
+        الصفحة <span class="text-primary fw-bold">{{ pageNumber() }}</span> من إجمالي
+        <span class="text-dark fw-bold">{{ totalCount() }}</span>
+      </div>
+
+      <button
+        class="btn btn-light border px-4 py-2 fw-semibold text-secondary d-flex align-items-center"
+        [disabled]="departments().length < pageSize()"
+        (click)="changePage(pageNumber() + 1)"
+      >
+        التالي <i class="bi bi-arrow-left me-2"></i>
+      </button>
+    </div>
+  </div>
+</div>

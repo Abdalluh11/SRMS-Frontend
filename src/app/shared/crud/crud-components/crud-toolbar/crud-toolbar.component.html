@@ -1,0 +1,30 @@
+<div class="crud-toolbar">
+  <div class="toolbar-title">
+    <div class="icon-box">
+      <i class="bi bi-collection"></i>
+    </div>
+
+    <div>
+      <h2 class="text-dark">
+        {{ title() }}
+      </h2>
+
+      <span>
+        إجمالي {{ entityNameToolBar() }}
+        :
+        {{ totalCount() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="search-wrapper">
+    <input
+      class="form-control"
+      [value]="search()"
+      (input)="onSearch($event)"
+      placeholder="بحث..."
+    />
+    <span class="search-icon">🔍</span>
+  </div>
+  <ng-content> </ng-content>
+</div>

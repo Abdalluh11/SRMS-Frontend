@@ -1,0 +1,193 @@
+// // // .full-width {
+// // //   width: 70%;
+// // // }
+
+// // // .dialog-form {
+// // //   display: flex;
+// // //   flex-direction: column;
+// // //   gap: 16px;
+// // // }
+
+// // // .mtx-dialog-actions {
+// // //   align-items: end;
+// // // }
+
+// // // .mtx-dialog-title{
+// // // margin-bottom: revert;
+// // // margin-top: revert;
+// // // margin-left: auto;
+// // //  margin-right: auto;
+// // // }
+// // // .demo-full-width {
+// // //       width: 100%;
+// // //     }
+
+// // // .mtx-dialog-content {
+// // //   width: 100%;
+// // //   display: flex;
+// // //   justify-content: center;
+
+// // // }
+
+// // // centertitle{
+// // //   display: inline-flex;
+// // //   width: 100%;
+// // //   justify-content: center;
+// // //   height: 20px;
+// // //   text-align: center;
+// // //   font-weight: 400;
+// // //   color: #3f51b5;
+// // //   font-size: 15px;
+
+// // // }
+
+// // // .button-sub{
+// // //   background-color: #3f51b5;
+// // // }
+
+// // // .button-sub:disabled{
+// // //   background-color: #3f51b5;
+// // //   opacity: 50%;
+
+// // // }
+
+// // .container {
+// //   padding: 24px;
+// //   direction: rtl;
+// // }
+
+// // .cardcontainer {
+// //   max-width: 650px;
+// //   margin: 30px auto;
+// //   padding: 10px 20px 25px;
+// //   border-radius: 12px;
+// //   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+// //   background-color: #fff;
+// // }
+
+// // .center-header {
+// //   display: flex;
+// //   justify-content: center;
+// //   align-items: center;
+// //   padding: 10px 0 20px;
+// // }
+
+// // .centertitle {
+// //   margin: 0;
+// //   text-align: center;
+// //   color: #333;
+// //   font-weight: 600;
+// // }
+
+// // mat-card-title h2 {
+// //   font-size: 24px;
+// // }
+
+// // .form-field-full {
+// //   width: 100%;
+// // }
+
+// // .row {
+// //   display: flex;
+// //   flex-wrap: wrap;
+// //   gap: 5px 0;
+// // }
+
+// // mat-form-field {
+// //   width: 100%;
+// //   margin-bottom: 12px;
+// // }
+
+// // mat-label {
+// //   font-size: 14px;
+// // }
+
+// // input {
+// //   font-size: 15px;
+// // }
+
+// // mat-error {
+// //   font-size: 12px;
+// // }
+
+// // /* Buttons */
+// // .button-sub {
+// //   min-width: 110px;
+// //   height: 42px;
+// //   margin-top: 15px;
+// //   margin-left: 8px;
+// //   border-radius: 6px;
+// //   font-size: 14px;
+// //   font-weight: 500;
+// // }
+
+// // button[mat-button] {
+// //   min-width: 100px;
+// //   height: 42px;
+// //   border-radius: 6px;
+// //   font-size: 14px;
+// // }
+
+// // /* Responsive */
+// // @media (max-width: 576px) {
+// //   .container {
+// //     padding: 10px;
+// //   }
+
+// //   .cardcontainer {
+// //     margin: 15px auto;
+// //     padding: 10px 15px 20px;
+// //   }
+
+// //   mat-card-title h2 {
+// //     font-size: 20px;
+// //   }
+
+// //   .button-sub,
+// //   button[mat-button] {
+// //     width: 100%;
+// //     margin: 5px 0;
+// //   }
+// // }
+
+@use '../../department-employee/department-employee/department-employee.component.scss';
+
+.container {
+  font-family: 'Tajawal', sans-serif;
+  font-weight: 200;
+  font-style: normal;
+  font-size: 1.5rem;
+  margin: 30px auto !important;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12) !important;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 70%;
+  text-align: center;
+  border: 2px solid var(--sidemenu-active-heading-text-color);
+}
+
+.inputs-bank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: auto;
+  width: 90% !important;
+  margin: 0;
+}
+
+.inputs-bank > div {
+  width: 100%;
+}
+.card-flex > div {
+  height: calc(100% / 3);
+  width: 90%;
+  margin: 2%;
+}
+.form-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}

@@ -1,0 +1,39 @@
+.designer-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  .content {
+    display: flex;
+    gap: 20px;
+  }
+}
+.available-pages,
+.sidebar-structure {
+  flex: 1;
+  border: 1px solid #ccc;
+  padding: 10px;
+  min-height: 500px;
+}
+.group-box {
+  background: #f9f9f9;
+  border: 2px dashed #999;
+  margin-bottom: 15px;
+  .group-header {
+    padding: 10px;
+    background: #eee;
+    display: flex;
+    align-items: center;
+  }
+  .group-content {
+    min-height: 50px;
+    padding: 10px;
+  }
+}
+.page-item,
+.page-in-group {
+  padding: 10px;
+  background: white;
+  border: 1px solid #ddd;
+  margin-bottom: 5px;
+  cursor: move;
+}

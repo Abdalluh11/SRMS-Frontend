@@ -1,0 +1,76 @@
+<!-- <div class="col-sm-12 container">
+  <mat-card class="cardcontainer">
+    <mat-card-header class="center-header">
+      <mat-card-title class="centertitle">
+        <h2 class="centertitle">إضافة وحدة قياس</h2>
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" class="form-field-full">
+        <div class="row">
+          <div class="col-sm-12">
+            <mat-form-field>
+              <mat-label>Name</mat-label>
+              <input matInput placeholder="Unit Measure Name" formControlName="name" required />
+              @if (form.get('name')?.invalid) {
+                <mat-error>{{ 'validations.required' }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-sm-12">
+            <mat-form-field>
+              <mat-label>Symbol</mat-label>
+              <input matInput placeholder="Unit Measure Symbol" formControlName="symbol" />
+            </mat-form-field>
+          </div>
+        </div>
+        <div>
+          <button
+            mat-raised-button
+            color="primary"
+            mat-dialog-close
+            cdkFocusInitial
+            color="primary"
+            class="button-sub"
+            type="submit"
+            (click)="submit()"
+            [disabled]="form.invalid"
+          >
+            Save
+          </button>
+          <button mat-button type="button" mat-raised-button mat-dialog-close (click)="close()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div> -->
+
+<form [formGroup]="form" class="my-dialog">
+  <div class="container text-dark card-flex">
+    <div>
+      <h3>{{ data.isEditMode ? 'تعديل البنك الحالي' : 'إضافة بنك جديد' }}</h3>
+
+      @if (data.isEditMode) {
+        <span class="edit-badge">وضع التعديل: </span>
+      }
+    </div>
+
+    <div class="form-group inputs-bank">
+      <div>
+        <input type="name" placeholder="Unit Measure Name" formControlName="name" required />
+      </div>
+      <div>
+        <input type="text" placeholder="Unit Measure Symbol" formControlName="symbol" />
+      </div>
+    </div>
+    <div class="form-buttons">
+      <button class="btn btn-light" (click)="close()">إلغاء</button>
+      <button class="btn btn-primary" (click)="submit()" [disabled]="form.invalid">
+        {{ data.isEditMode ? 'تحديث البيانات' : 'إضافة ' }}
+      </button>
+    </div>
+  </div>
+</form>

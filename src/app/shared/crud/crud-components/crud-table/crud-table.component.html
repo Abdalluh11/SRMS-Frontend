@@ -1,0 +1,130 @@
+<!-- <div class="table-responsive card border-0 shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th [style.width]="column.width" [class.text-center]="column.align === 'center'">
+            {{ column.title }}
+          </th>
+        }
+
+        <th class="text-center">العمليات</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td [attr.colspan]="columns().length + 1" class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+
+            <p class="mt-2 text-muted">جاري التحميل...</p>
+          </td>
+        </tr>
+      } @else {
+        @if (items().length > 0) {
+          @for (item of items(); track $index) {
+            <tr>
+              @for (column of columns(); track column.key) {
+                <td [class.text-center]="column.align === 'center'">
+                  {{ item[column.key] }}
+                </td>
+              }
+
+              <td class="text-center">
+                <button class="btn btn-sm btn-warning me-2" (click)="edit.emit(item)">تعديل</button>
+
+                <button class="btn btn-sm btn-danger" (click)="delete.emit(item)">حذف</button>
+              </td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td [attr.colspan]="columns().length + 1" class="text-center py-5">
+              <div class="text-muted">لا توجد بيانات</div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+ -->
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="bg-light text-secondary text-uppercase fs-7">
+      <tr>
+        @for (field of fields(); track field.key) {
+          <th class="py-3">
+            {{ field.key }}
+          </th>
+        }
+        <th class="text-center">العمليات</th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td colspan="3" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted small mt-2 mb-0">جاري جلب البيانات، بانتظار الرد...</p>
+          </td>
+        </tr>
+      } @else {
+        @for (item of items(); track $index) {
+          <tr class="tr-border">
+            @for (field of fields(); track field.key) {
+              <td>
+                @switch (field.type) {
+                  @case ('text') {
+                    {{ item[field.key] }}
+                  }
+
+                  @case ('number') {
+                    {{ item[field.key] }}
+                  }
+
+                  @case ('textarea') {
+                    {{ item[field.key] }}
+                  }
+
+                  @case ('date') {
+                    {{ item[field.key] }}
+                  }
+                  @case ('file') {
+                    <img
+                      class="imageFile"
+                      [src]="'http://localhost:5172/' + item[field.key]"
+                      alt="image the bank"
+                    />
+                  }
+                }
+              </td>
+            }
+            <td class="px-4 text-center">
+              <div class="btn-group shadow-sm rounded-pill overflow-hidden border">
+                <button class="btn-white text-primary" (click)="edit.emit(item)" title="تعديل">
+                  <i class="bi bi-pencil-fill me-1"></i> تعديل
+                </button>
+                <button class="btn-white text-danger" (click)="delete.emit(item)" title="حذف">
+                  <i class="bi bi-trash-fill me-1"></i> حذف
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="text-center py-5">
+              <div class="empty-state py-4">
+                <i class="bi bi-folder2-open text-muted display-4 d-block mb-3"></i>
+                <h6 class="fw-bold text-secondary">لا توجد سجلات متاحة</h6>
+                <p class="text-muted small mb-0">قم بإضافة قسم جديد لكي يظهر هنا في الجدول.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

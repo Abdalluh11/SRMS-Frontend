@@ -1,0 +1,21 @@
+<div class="toolbar" *ngxPermissionsOnly="'create_student'">
+  <button mat-raised-button color="primary" class="MybuttonAdd" (click)="openAddDialog()">
+  + create students
+</button>
+<div class="toolbar" *ngxPermissionsOnly="'edit_student'">
+  <button mat-raised-button color="primary" class="MybuttonAdd" (click)="openeditDialog()">
+  edit students
+</button>
+</div>
+
+<div class="toolbar" *ngxPermissionsOnly="'display_student'">
+  <button mat-raised-button color="primary" class="MybuttonAdd" (click)="opendisplayDialog()">
+  display students
+</button>
+</div>
+
+<div class="toolbar" *ngxPermissionsOnly="'delete_student'">
+  <button mat-raised-button color="primary" class="MybuttonAdd" (click)="opendeleteDialog()">
+  delete students
+</button>
+</div>

@@ -1,0 +1,75 @@
+<div class="builder-container">
+  <!-- الجزء الأيمن: إعدادات الأدوات -->
+  <div class="tools-panel">
+    <h3>تصميم السايدبار</h3>
+
+    <label>اختر الدور:</label>
+    <select [(ngModel)]="selectedRole" class="form-control">
+      <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+    </select>
+
+    <hr />
+
+    <button (click)="addGroup()" class="btn btn-primary">+ إضافة ملف (مجموعة)</button>
+
+    <button (click)="saveSidebar()" class="btn btn-success">💾 حفظ التصميم في القاعدة</button>
+  </div>
+
+  <!-- الجزء الأيسر: منطقة السحب والإفلات -->
+  <div class="canvas-panel">
+    <h4>معاينة وتعديل القائمة لـ ({{ selectedRole }})</h4>
+
+    <!-- القائمة الرئيسية -->
+    <div
+      cdkDropList
+      [cdkDropListData]="menuItems"
+      class="menu-list"
+      (cdkDropListDropped)="drop($event)"
+    >
+      <div *ngFor="let item of menuItems" cdkDrag class="menu-item-box">
+        <!-- إذا كان عنصراً عادياً (Link) -->
+        <div class="onediv" *ngIf="item.type === 'link'">
+          <span
+            >📌 <b>{{ item.name }}</b> (Route: {{ item.route }})</span
+          >
+          <button (click)="removeItem(item, menuItems)" class="btn btn-sm btn-danger">حذف</button>
+        </div>
+
+        <!-- إذا كان ملفاً (Dropdown/Folder) يحوي صفحات تحته -->
+        <div *ngIf="item.type === 'dropdown'">
+          <div class="towdiv">
+            <span
+              >📁
+              <input type="text" [(ngModel)]="item.name" class="oneinput" />
+            </span>
+            <div>
+              <button (click)="addPageToGroup(item)" class="btn btn-sm btn-primary">+ صفحة</button>
+              <button (click)="removeItem(item, menuItems)" class="btn btn-sm btn-danger">
+                حذف الملف
+              </button>
+            </div>
+          </div>
+
+          <!-- الصفحات داخل الملف (تسمح بالسحب والإفلات الداخلي أيضاً) -->
+          <div
+            cdkDropList
+            [cdkDropListData]="item.children"
+            (cdkDropListDropped)="drop($event)"
+            class="threediv"
+          >
+            <div *ngFor="let child of item.children" cdkDrag class="fourdiv">
+              <span
+                >📄 <input type="text" class="inputfour" [(ngModel)]="child.name" /> ({{
+                  child.route
+                }})</span
+              >
+              <button (click)="removeItem(child, item.children)" class="btn btn-sm btn-danger">
+                x
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

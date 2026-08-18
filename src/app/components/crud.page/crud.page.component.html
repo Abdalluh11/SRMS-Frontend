@@ -1,0 +1,56 @@
+<!-- <header>
+  <h3>
+    <i [class]="icon()"></i>
+
+    {{ title() }}
+  </h3>
+  <input class="form-control" (input)="search.emit($any($event.target).value)" placeholder="بحث" />
+</header>
+
+<div class="card p-4">
+  <ng-container *ngTemplateOutlet="formTemplate"> </ng-container>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      @for (col of columns(); track col.key) {
+        <th [style.width]="col.width">
+          {{ col.title }}
+        </th>
+      }
+
+      <th>العمليات</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (item of items(); track item) {
+      <tr>
+        <ng-container
+          *ngTemplateOutlet="
+            rowTemplate;
+            context: {
+              $implicit: item
+            }
+          "
+        >
+        </ng-container>
+
+        <td>
+          <button class="btn btn-primary" (click)="edit.emit(item)">تعديل</button>
+
+          <button class="btn btn-danger" (click)="delete.emit(item)">حذف</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="mt-3">
+  <button (click)="previous.emit()">السابق</button>
+
+  {{ pageNumber() }}
+
+  <button (click)="next.emit()">التالي</button>
+</div> -->

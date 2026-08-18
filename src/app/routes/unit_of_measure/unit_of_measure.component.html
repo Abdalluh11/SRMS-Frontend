@@ -1,0 +1,54 @@
+<div class="container-fluid py-4 px-lg-5" dir="rtl">
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="crud-toolbar">
+    <app-crud-toolbar
+      class="app-toolbar"
+      title="إدارة المقاييس"
+      entityNameToolBar="إدارة المقاييس"
+      icon="bi bi-collection"
+      [totalCount]="totalCount()"
+      [search]="searchQuery()"
+      (searchChanged)="searchQuery.set($event)"
+    />
+
+    <div class="toolbar">
+      <button mat-raised-button color="primary" class="btn btn-primary" (click)="openAddDialog()">
+        إضافة
+      </button>
+    </div>
+  </div>
+  <app-crud-table
+    class="heightWide"
+    [fields]="fields"
+    [items]="filteredUnits()"
+    [loading]="loading()"
+    (edit)="editunit($event)"
+    (delete)="deleteUnit($event.id!)"
+  >
+  </app-crud-table>
+
+  <app-crud-pagination
+    [currentPage]="pageNumber()"
+    [pageSize]="pageSize()"
+    [totalPages]="totalPages()"
+    [totalCountPagination]="totalCount()"
+    [hasPreviousPage]="pageNumber() > 1"
+    [hasNextPage]="pageNumber() < totalPages()"
+    (pageChanged)="changePage($event)"
+  >
+  </app-crud-pagination>
+  <ng-template #expansionTpl let-row>
+    {{ row.name }}
+  </ng-template>
+</div>

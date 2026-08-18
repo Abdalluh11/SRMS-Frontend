@@ -1,0 +1,67 @@
+<div class="container-fluid py-4 px-lg-5" dir="rtl">
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      {{ errorMessage() }}
+    </div>
+  }
+  <!--
+  <app-crud-page
+    title="إدارة أقسام الموظفين"
+    entityName="قسم"
+    icon="bi bi-collection"
+    [columns]="columns"
+    [fields]="fields"
+    [items]="filteredDepartments()"
+    [loading]="loading()"
+    [model]="formData()"
+    [editMode]="isEditMode()"
+    [currentPage]="pageNumber()"
+    [totalPages]="totalPages()"
+    [totalCount]="totalCount()"
+    [hasPreviousPage]="pageNumber() > 1"
+    [hasNextPage]="pageNumber() < totalPages()"
+    [search]="searchQuery()"
+    (save)="save($event)"
+    (cancel)="resetForm()"
+    (edit)="editDept($event)"
+    (delete)="deleteDept($event.id!)"
+    (create)="resetForm()"
+    (searchChanged)="searchQuery.set($event)"
+    (pageChanged)="changePage($event)"
+  >
+  </app-crud-page> -->
+
+  <app-crud-page
+    [fields]="fields"
+    [model]="formData()"
+    entityName="قسم"
+    [editMode]="isEditMode()"
+    (save)="save($event)"
+    (cancel)="resetForm()"
+    [columns]="columns"
+    [items]="filteredDepartments()"
+    [loading]="loading()"
+    (edit)="editDept($event)"
+    (delete)="deleteDept($event.id!)"
+    [currentPage]="pageNumber()"
+    [pageSize]="pageSize()"
+    [totalPages]="totalPages()"
+    [totalCountPagination]="totalCount()"
+    [hasPreviousPage]="pageNumber() > 1"
+    [hasNextPage]="pageNumber() < totalPages()"
+    (pageChanged)="changePage($event)"
+    title="إدارة أقسام الموظفين"
+    entityNameToolBar="قسم"
+    icon="bi bi-collection"
+    [totalCount]="totalCount()"
+    (searchChanged)="searchQuery.set($event)"
+    [search]="searchQuery()"
+  >
+  </app-crud-page>
+</div>

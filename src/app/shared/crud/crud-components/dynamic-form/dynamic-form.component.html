@@ -1,0 +1,14 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="row g-3">
+    @for (field of fields(); track field.key) {
+      <app-dynamic-field class="col-md-{{ field.width ?? 6 }}" [field]="field" [form]="form">
+      </app-dynamic-field>
+    }
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">حفظ</button>
+
+    <button type="button" class="btn btn-secondary" (click)="reset()">إلغاء</button>
+  </div>
+</form>

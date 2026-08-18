@@ -1,0 +1,55 @@
+@if (!field().disabled) {
+  <div class="col-md-{{ field().width ?? 6 }}">
+    <label class="form-label">
+      {{ field().label }}
+    </label>
+
+    @switch (field().type) {
+      @case ('text') {
+        <input
+          class="form-control"
+          [placeholder]="field().placeholder ?? ''"
+          [formControlName]="field().key"
+        />
+      }
+
+      @case ('number') {
+        <input type="number" class="form-control" [formControlName]="field().key" />
+      }
+
+      @case ('textarea') {
+        <textarea rows="4" class="form-control" [formControlName]="field().key"> </textarea>
+      }
+
+      @case ('date') {
+        <input type="date" class="form-control" [formControlName]="field().key" />
+      }
+
+      @case ('checkbox') {
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" [formControlName]="field().key" />
+
+          <label class="form-check-label">
+            {{ field().label }}
+          </label>
+        </div>
+      }
+
+      @case ('select') {
+        <select class="form-select" [formControlName]="field().key">
+          <option [ngValue]="null">اختر</option>
+
+          @for (option of field().options; track option) {
+            <option [value]="option[field().optionValue!]">
+              {{ option[field().optionLabel!] }}
+            </option>
+          }
+        </select>
+      }
+    }
+
+    @if (form().get(field().key)?.invalid && form().get(field().key)?.touched) {
+      <div class="text-danger small">هذا الحقل مطلوب</div>
+    }
+  </div>
+}
