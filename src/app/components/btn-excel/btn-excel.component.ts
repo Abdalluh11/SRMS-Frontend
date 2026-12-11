@@ -147,7 +147,7 @@ export class BtnExcelComponent {
 
         cell.value = '';
 
-        this.addImage(workbook, worksheet, imageUrl, row.number, cell.col);
+        this.addImage(workbook, worksheet, imageUrl, row.number, cell.fullAddress.col);
       }
     });
 
