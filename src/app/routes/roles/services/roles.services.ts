@@ -15,7 +15,7 @@ export class RoleService {
   }
 
   getRoleById(id: number) {
-    return this.http.get<ApiResponse<Role[]>>('Roles/Role-By-Id/${id}');
+    return this.http.get<ApiResponse<Role[]>>(`Roles/Role-By-Id/${id}`);
   }
 
   createRole(roleName: string) {
@@ -31,11 +31,11 @@ export class RoleService {
   }
 
   getRolePermissions(id: number) {
-    return this.http.get<ApiResponse<RolePermissionData[]>>('Roles/Manage-Role-Permissions/${id}');
+    return this.http.get<ApiResponse<RolePermissionData[]>>(`Roles/Manage-Role-Permissions/${id}`);
   }
 
   updateRolePermissions(id: number, permissions: Permission[]) {
-    return this.http.post('Roles/Update-Role-Permissions', {
+    return this.http.put('Roles/Update-Role-Permissions', {
       id: id,
       requestPermissions: permissions,
     });
