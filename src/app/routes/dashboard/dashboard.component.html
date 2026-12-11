@@ -1,0 +1,49 @@
+<main class="dashboard" dir="rtl">
+  @if (loading()) {
+    <section class="loading-state"><span class="spinner"></span><p>جارٍ تحميل لوحة المعلومات...</p></section>
+  } @else if (errorMessage()) {
+    <section class="loading-state error" role="alert">{{ errorMessage() }}</section>
+  } @else if (dashboard()) {
+    <header class="welcome">
+      <div>
+        <p class="eyebrow">SRMS · إدارة المطاعم</p>
+        <h1>{{ currentDashboard.title }}</h1>
+        <p>{{ currentDashboard.description }}</p>
+      </div>
+      <div class="today">{{ today | date: 'EEEE، d MMMM y' : '' : 'ar' }}</div>
+    </header>
+
+    <section class="metrics" aria-label="مؤشرات النظام">
+      @for (metric of currentDashboard.metrics; track metric.label) {
+        <article class="metric-card" [class]="'metric-card ' + metric.tone">
+          <span class="metric-icon">{{ metric.icon }}</span>
+          <div><span class="metric-label">{{ metric.label }}</span><strong>{{ metric.value | number }}</strong></div>
+        </article>
+      }
+    </section>
+
+    <section class="orders-card">
+      <header class="section-heading">
+        <div><h2>أحدث الطلبات</h2><p>ملخص تجريبي لآخر حركة على النظام</p></div>
+        <a routerLink="/orders">عرض كل الطلبات</a>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>رقم الطلب</th><th>الوقت</th><th>النوع</th><th>الصافي</th><th>الحالة</th></tr></thead>
+          <tbody>
+            @for (order of currentDashboard.recentOrders; track order.id) {
+              <tr>
+                <td class="order-id">#{{ order.id }}</td>
+                <td>{{ formatDate(order.orderDate) }}</td>
+                <td>{{ order.orderType }}</td>
+                <td>{{ formatAmount(order.netAmount) }}</td>
+                <td><span class="status" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">هذه المؤشرات من ملف عرض تجريبي، وستُستبدل بمخرجات الـAPI عند جاهزيتها.</p>
+    </section>
+  }
+</main>

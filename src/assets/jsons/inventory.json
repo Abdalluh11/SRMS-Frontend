@@ -1,0 +1,18 @@
+{
+  "title": "المخزون",
+  "description": "عرض تجريبي للمخازن المسجلة. الحقول مبنية على كيان Inventory في الـAPI.",
+  "entity": "Inventory",
+  "columns": [
+    { "field": "id", "label": "رقم المخزن" },
+    { "field": "name", "label": "اسم المخزن" },
+    { "field": "location", "label": "الموقع" },
+    { "field": "type", "label": "النوع" },
+    { "field": "accountId", "label": "رقم الحساب" }
+  ],
+  "rows": [
+    { "id": 1, "name": "المخزن الرئيسي", "location": "الفرع الرئيسي", "type": "رئيسي", "accountId": 1001 },
+    { "id": 2, "name": "مخزن المواد الجافة", "location": "الفرع الرئيسي - الطابق الأرضي", "type": "فرعي", "accountId": 1002 },
+    { "id": 3, "name": "مخزن المشروبات", "location": "الفرع الرئيسي - منطقة التحضير", "type": "فرعي", "accountId": 1003 },
+    { "id": 4, "name": "مخزن التبريد", "location": "الفرع الرئيسي - غرفة التبريد", "type": "فرعي", "accountId": 1004 }
+  ]
+}

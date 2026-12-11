@@ -140,7 +140,9 @@ export class MenuService {
   /** Add namespace for translation. */
   addNamespace(menu: Menu[] | MenuChildrenItem[], namespace: string) {
     menu.forEach(menuItem => {
-      menuItem.name = `${namespace}.${menuItem.name}`;
+      if (!/[\u0600-\u06ff]/i.test(menuItem.name)) {
+        menuItem.name = `${namespace}.${menuItem.name}`;
+      }
       if (menuItem.children && menuItem.children.length > 0) {
         this.addNamespace(menuItem.children, menuItem.name);
       }

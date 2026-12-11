@@ -1,0 +1,18 @@
+{
+  "title": "شاشة المطبخ",
+  "description": "متابعة الطلبات حسب حالة التحضير. بيانات الطلبات تطابق حقول OrderMenu.",
+  "entity": "OrderMenu",
+  "columns": [
+    { "field": "id", "label": "رقم الطلب" },
+    { "field": "orderDate", "label": "وقت الاستلام" },
+    { "field": "orderType", "label": "نوع الطلب" },
+    { "field": "status", "label": "حالة التحضير" },
+    { "field": "netAmount", "label": "صافي الطلب" }
+  ],
+  "rows": [
+    { "id": 2048, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:45:00", "orderType": "محلي", "totalAmount": 42, "discountAmount": 4, "netAmount": 38, "status": "قيد التحضير", "deliveryPersonId": 0 },
+    { "id": 2046, "paymentStatus": "غير مدفوع", "orderDate": "2026-12-11T20:32:00", "orderType": "توصيل", "totalAmount": 60, "discountAmount": 3, "netAmount": 57, "status": "جديد", "deliveryPersonId": 12 },
+    { "id": 2043, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:11:00", "orderType": "سفري", "totalAmount": 29, "discountAmount": 0, "netAmount": 29, "status": "قيد التحضير", "deliveryPersonId": 0 },
+    { "id": 2041, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T19:58:00", "orderType": "محلي", "totalAmount": 51, "discountAmount": 5, "netAmount": 46, "status": "جاهز", "deliveryPersonId": 0 }
+  ]
+}

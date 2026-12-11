@@ -1,0 +1,85 @@
+<main class="page" dir="rtl">
+  @if (loading()) {
+    <section class="state-card" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>جارٍ تحميل البيانات...</p>
+    </section>
+  } @else if (errorMessage()) {
+    <section class="state-card error" role="alert">
+      <h2>تعذر عرض الشاشة</h2>
+      <p>{{ errorMessage() }}</p>
+    </section>
+  } @else if (page()) {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">نظام إدارة المطاعم</p>
+        <h1>{{ currentPage.title }}</h1>
+        <p class="description">{{ currentPage.description }}</p>
+      </div>
+      <div class="source-badge"><span></span> {{ currentPage.dataSource === 'api' ? 'بيانات مباشرة من API' : 'بيانات تجريبية من JSON' }}</div>
+    </header>
+
+    <section class="summary-row" aria-label="ملخص البيانات">
+      <article class="summary-card">
+        <span class="summary-icon">▦</span>
+        <div><span class="summary-label">السجلات المعروضة</span><strong>{{ filteredRows().length }}</strong></div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon muted">⌕</span>
+        <div><span class="summary-label">إجمالي السجلات</span><strong>{{ currentPage.rows.length }}</strong></div>
+      </article>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="ابحث في {{ currentPage.title }}..."
+          aria-label="البحث في البيانات"
+        />
+      </label>
+    </section>
+
+    <section class="table-card">
+      <div class="table-heading">
+        <div>
+          <h2>{{ currentPage.title }}</h2>
+          <span>{{ currentPage.dataSource === 'api' ? 'كيان API: ' : 'كيان البيانات: ' }}{{ currentPage.entity }}</span>
+        </div>
+        <span class="record-count">{{ filteredRows().length }} سجل</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              @for (column of currentPage.columns; track column.field) {
+                <th scope="col">{{ column.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredRows(); track row['id'] ?? $index) {
+              <tr>
+                @for (column of currentPage.columns; track column.field) {
+                  <td [title]="formatCell(column.field, row[column.field])">
+                    {{ formatCell(column.field, row[column.field]) }}
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-cell" [attr.colspan]="currentPage.columns.length">
+                  لا توجد نتائج مطابقة للبحث.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (currentPage.dataSource !== 'api') {
+        <footer class="table-footer">تُستخدم بيانات JSON للعرض والتجربة فقط، وليست بيانات إنتاجية.</footer>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,17 @@
+{
+  "title": "أقسام المطبخ",
+  "description": "الأقسام التشغيلية المرتبطة بالمطبخ والمخازن الفرعية.",
+  "entity": "KitchenDepartment",
+  "columns": [
+    { "field": "id", "label": "رقم القسم" },
+    { "field": "name", "label": "اسم القسم" },
+    { "field": "subInventoryId", "label": "رقم المخزن الفرعي" },
+    { "field": "kitchenId", "label": "رقم المطبخ" }
+  ],
+  "rows": [
+    { "id": 1, "subInventoryId": 2, "name": "المشروبات", "kitchenId": 1 },
+    { "id": 2, "subInventoryId": 2, "name": "الوجبات الساخنة", "kitchenId": 1 },
+    { "id": 3, "subInventoryId": 3, "name": "السلطات والمقبلات", "kitchenId": 1 },
+    { "id": 4, "subInventoryId": 4, "name": "الحلويات", "kitchenId": 1 }
+  ]
+}

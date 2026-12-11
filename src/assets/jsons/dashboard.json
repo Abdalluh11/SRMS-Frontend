@@ -1,0 +1,16 @@
+{
+  "title": "لوحة المعلومات",
+  "description": "نظرة سريعة على النشاط التشغيلي في النظام.",
+  "metrics": [
+    { "label": "المنتجات", "value": 18, "icon": "inventory_2", "tone": "blue" },
+    { "label": "الطلبات اليوم", "value": 42, "icon": "receipt_long", "tone": "purple" },
+    { "label": "طلبات قيد التحضير", "value": 7, "icon": "soup_kitchen", "tone": "orange" },
+    { "label": "أقسام المطبخ", "value": 4, "icon": "restaurant", "tone": "green" }
+  ],
+  "recentOrders": [
+    { "id": 2048, "orderDate": "2026-12-11T20:45:00", "orderType": "محلي", "netAmount": 38, "status": "قيد التحضير" },
+    { "id": 2047, "orderDate": "2026-12-11T20:39:00", "orderType": "سفري", "netAmount": 24, "status": "جاهز" },
+    { "id": 2046, "orderDate": "2026-12-11T20:32:00", "orderType": "توصيل", "netAmount": 57, "status": "جديد" },
+    { "id": 2045, "orderDate": "2026-12-11T20:25:00", "orderType": "محلي", "netAmount": 31, "status": "مكتمل" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "المنتجات",
+  "description": "كتالوج المنتجات المسجلة في النظام.",
+  "entity": "Product",
+  "columns": [
+    { "field": "id", "label": "رقم المنتج" },
+    { "field": "name", "label": "اسم المنتج" },
+    { "field": "description", "label": "الوصف" },
+    { "field": "kitchenDepartmentId", "label": "رقم قسم المطبخ" },
+    { "field": "imageUrl", "label": "الصورة" }
+  ],
+  "rows": [
+    { "id": 101, "description": "قهوة عربية محضرة طازجة", "name": "قهوة عربية", "imageUrl": "", "kitchenDepartmentId": 1 },
+    { "id": 102, "description": "شاي أسود مع النعناع", "name": "شاي بالنعناع", "imageUrl": "", "kitchenDepartmentId": 1 },
+    { "id": 103, "description": "وجبة دجاج مشوي مع الأرز", "name": "وجبة دجاج مشوي", "imageUrl": "", "kitchenDepartmentId": 2 },
+    { "id": 104, "description": "سلطة خضار موسمية", "name": "سلطة خضراء", "imageUrl": "", "kitchenDepartmentId": 3 },
+    { "id": 105, "description": "حلوى تقليدية بالعسل", "name": "كنافة بالعسل", "imageUrl": "", "kitchenDepartmentId": 4 }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "الطلبات",
+  "description": "قائمة الطلبات التجريبية. الحقول تعكس كيان OrderMenu في الـAPI.",
+  "entity": "OrderMenu",
+  "columns": [
+    { "field": "id", "label": "رقم الطلب" },
+    { "field": "orderDate", "label": "تاريخ الطلب" },
+    { "field": "orderType", "label": "نوع الطلب" },
+    { "field": "paymentStatus", "label": "حالة الدفع" },
+    { "field": "totalAmount", "label": "الإجمالي" },
+    { "field": "discountAmount", "label": "الخصم" },
+    { "field": "netAmount", "label": "الصافي" },
+    { "field": "status", "label": "حالة الطلب" },
+    { "field": "deliveryPersonId", "label": "رقم مندوب التوصيل" }
+  ],
+  "rows": [
+    { "id": 2048, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:45:00", "orderType": "محلي", "totalAmount": 42, "discountAmount": 4, "netAmount": 38, "status": "قيد التحضير", "deliveryPersonId": 0 },
+    { "id": 2047, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:39:00", "orderType": "سفري", "totalAmount": 24, "discountAmount": 0, "netAmount": 24, "status": "جاهز", "deliveryPersonId": 0 },
+    { "id": 2046, "paymentStatus": "غير مدفوع", "orderDate": "2026-12-11T20:32:00", "orderType": "توصيل", "totalAmount": 60, "discountAmount": 3, "netAmount": 57, "status": "جديد", "deliveryPersonId": 12 },
+    { "id": 2045, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:25:00", "orderType": "محلي", "totalAmount": 31, "discountAmount": 0, "netAmount": 31, "status": "مكتمل", "deliveryPersonId": 0 },
+    { "id": 2044, "paymentStatus": "مدفوع", "orderDate": "2026-12-11T20:18:00", "orderType": "توصيل", "totalAmount": 46, "discountAmount": 6, "netAmount": 40, "status": "ملغي", "deliveryPersonId": 8 }
+  ]
+}

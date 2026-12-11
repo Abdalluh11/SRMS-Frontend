@@ -43,6 +43,8 @@ import { DepartmentEmployeeCrudComponent } from './routes/department-employee-cr
 import { BankComponentComponent } from './routes/bank-component/bank-component.component';
 import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure.component';
 import { EmployeesComponent } from './routes/employees/employees.component';
+import { DashboardComponent } from './routes/dashboard/dashboard.component';
+import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
 
 // import { Appshell } from './routes/appshell';
@@ -54,8 +56,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
     canActivateChild: [authGuard],
     children: [
-      { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
-      // { path: 'dashboard', component: DashboardComponent },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'products', component: MockResourcePageComponent, data: { screenKey: 'products' } },
+      { path: 'inventory', component: MockResourcePageComponent, data: { screenKey: 'inventory' } },
+      { path: 'orders', component: MockResourcePageComponent, data: { screenKey: 'orders' } },
+      { path: 'kitchen', component: MockResourcePageComponent, data: { screenKey: 'kitchen' } },
+      {
+        path: 'kitchen-departments',
+        component: MockResourcePageComponent,
+        data: { screenKey: 'kitchen-departments' },
+      },
       // { path: 'unitofmeasure', component: UnitOfMeasureComponent },
       // { path:'CreateOrder', component: CreateOrderComponent},
       // { path: 'dispensing', component: DispensingFormComponent },
