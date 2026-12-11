@@ -12,7 +12,7 @@
 // })
 // export class MenuBuilderComponent {
 //   selectedRole: string = '';
-//   roles: string[] = ['Admin', 'Teacher', 'Student', 'Manager']; // يمكن جلبها من API
+//   roles: string[] = ['Admin', 'Manager']; // يمكن جلبها من API
 
 //   // القائمة التي نقوم بتصميمها الآن
 //   menuItems: MenuItem[] = [];
@@ -91,7 +91,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop'; // <-- أضف هذا ا
 })
 export class MenuBuildComponent implements OnInit {
   selectedRole: string = 'Admin';
-  roles: string[] = ['Admin', 'Teacher', 'Student'];
+  roles: string[] = ['Admin'];
 
   // هذه هي القائمة التي سيتم تعديلها بالسحب والإفلات
   menuItems: any[] = [
@@ -100,12 +100,6 @@ export class MenuBuildComponent implements OnInit {
       type: 'dropdown',
       icon: 'folder',
       children: [{ name: 'المستخدمين', route: 'users', type: 'link', icon: 'person' }],
-    },
-    {
-      name: 'teachers',
-      route: 'teachers',
-      type: 'link',
-      icon: 'groups',
     },
   ];
 

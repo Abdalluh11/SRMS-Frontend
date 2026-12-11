@@ -34,8 +34,6 @@ import { RegisterComponent } from './routes/sessions/register/register.component
 // import { SessionPaymentComponent } from './components/session-payment/session-payment.component';
 // import { LocalDailySalesComponent } from './components/localdaily-sales/localdaily-sales.component';
 // import { EmployeesComponent } from './components/employees/employees.component';
-import { TeachersComponent } from './routes/teachers/teachers.component';
-import { StudentsComponent } from './routes/students/students.component';
 import { TestUsersComponent } from './routes/testuser/testuser.component';
 import { RolesAppComponent } from './routes/roles/pages/role-list/roles-app.component';
 import { DepartmentEmployeeComponent } from './routes/department-employee/department-employee/department-employee.component';
@@ -63,8 +61,6 @@ export const routes: Routes = [
       // { path: 'product', component: ProductsComponent},
       // { path: 'menu', component: MenuComponent},
 
-      { path: 'teachers', component: TeachersComponent },
-      { path: 'students', component: StudentsComponent },
       { path: 'testuser', component: TestUsersComponent },
       { path: 'roles', component: RolesAppComponent },
       { path: 'DepartmentEmployee', component: DepartmentEmployeeComponent },
