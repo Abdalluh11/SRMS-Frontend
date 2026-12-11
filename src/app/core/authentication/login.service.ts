@@ -81,14 +81,8 @@ export class LoginService {
   //   } );
   // }
 
-   login(username: string, password: string): Observable<ApiResponse<Token[]>> {
-    return this.http.post<ApiResponse<Token[]>>(
-      '/auth/login',
-      { username, password}
-    ).pipe(res => {
-      console.log(res);
-      return res;
-    });
+  login(username: string, password: string): Observable<ApiResponse<Token[]>> {
+    return this.http.post<ApiResponse<Token[]>>('/auth/login', { username, password });
   }
 
   refresh(params: Record<string, any>) {
