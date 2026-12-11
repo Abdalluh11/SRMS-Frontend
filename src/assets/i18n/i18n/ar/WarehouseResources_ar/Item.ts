@@ -1,0 +1,15 @@
+export default {
+  add_item: 'صنف جديد',
+  id: 'رقم الصنف',
+  item_code: 'كود الصنف',
+  item_name: 'اسم الصنف',
+  item_name2: 'اسم الصنف (إنجليزي)',
+  manufacturer_name: 'الشركة المصنعة',
+  cat_name: 'التصنيف',
+  sku: 'رمز SKU',
+  item_model: 'موديل الصنف',
+  unit_name: 'الوحدة',
+  price_sale: 'سعر البيع',
+  purchase_price: 'سعر الشراء',
+  print_items: 'طباعة',
+};

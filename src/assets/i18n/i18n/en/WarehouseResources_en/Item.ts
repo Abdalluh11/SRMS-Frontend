@@ -1,0 +1,15 @@
+export default {
+  add_item: 'New Item',
+  id: 'Item ID',
+  item_code: 'Item Code',
+  item_name: 'Item Name',
+  item_name2: 'Item Name (English)',
+  manufacturer_name: 'Manufacturer',
+  cat_name: 'Category',
+  sku: 'SKU',
+  item_model: 'Item Model',
+  unit_name: 'Unit',
+  price_sale: 'Sale Price',
+  purchase_price: 'Purchase Price',
+  print_items: 'Print',
+};

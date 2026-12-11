@@ -12,7 +12,7 @@ import { CrudField } from '@shared/crud/models';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { isStringObject } from 'util/types';
-import { BtnExcelComponent } from 'app/components/btn-excel/btn-excel.component';
+// import { BtnExcelComponent } from 'app/components/btn-excel/btn-excel.component';
 
 @Component({
   selector: 'app-bank-component',
@@ -24,7 +24,6 @@ import { BtnExcelComponent } from 'app/components/btn-excel/btn-excel.component'
     CrudTableComponent,
     CrudPaginationComponent,
     ReactiveFormsModule,
-    BtnExcelComponent,
   ],
   templateUrl: './bank-component.component.html',
   styleUrl: './bank-component.component.scss',

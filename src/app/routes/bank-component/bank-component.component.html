@@ -20,7 +20,7 @@
       [search]="searchQuery()"
       (searchChanged)="searchQuery.set($event)"
     />
-    <btn-excel [data]="filteredBanks()" fileName="البنوك"> </btn-excel>
+
     <div class="form-buttons">
       <button class="btn btn-primary" (click)="save()">
         {{ isEditMode() ? 'تحديث البيانات' : 'إضافة ' }}
