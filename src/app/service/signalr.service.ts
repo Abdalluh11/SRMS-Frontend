@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
+import { TokenService } from '../core/authentication/token.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,9 +11,10 @@ export class SignalRService {
 
   public isConnected = signal<boolean>(false);
 
-  constructor() {
+  constructor(private readonly tokenService: TokenService) {
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl('http://localhost:5172/hubs/kitchen', {
+        accessTokenFactory: () => this.tokenService.token?.access_token ?? '',
          skipNegotiation: true,
         transport: signalR.HttpTransportType.WebSockets
       })
@@ -54,7 +56,7 @@ export class SignalRService {
   async joinDepartmentGroup(departmentId: number): Promise<void> {
     await this.waitForConnection();
     if (this.hubConnection.state === signalR.HubConnectionState.Connected) {
-      await this.hubConnection.invoke('JoinDepartmentGroup', departmentId);
+      await this.hubConnection.invoke('JoinKitchenDepartment', String(departmentId));
       console.log(`✅ Joined department group: ${departmentId}`);
     }
   }
