@@ -56,7 +56,7 @@ export class MenuItemService {
 
 
   getProductsByDepartment(deptId: number): Observable<ApiResponse<Product[]>> {
-    return this.http.get<ApiResponse<Product[]>>(`/products/department/$${deptId}`).pipe(
+    return this.http.get<ApiResponse<Product[]>>(`/products/department/${deptId}`).pipe(
 
       tap(response =>
       {
@@ -75,7 +75,7 @@ export class MenuItemService {
 
 
   getProductSizes(productSizeId: number): Observable<ApiResponse<ProductSize[]>> {
-    return this.http.get<ApiResponse<ProductSize[]>>(`/productsizes/$${productSizeId}`).pipe(
+    return this.http.get<ApiResponse<ProductSize[]>>(`/productsizes/${productSizeId}`).pipe(
         tap(response =>
       {
         this._productSize$.next(response.data);
