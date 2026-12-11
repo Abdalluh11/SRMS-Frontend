@@ -1,0 +1,101 @@
+<main class="employees-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة الموارد البشرية</p>
+      <h1>الموظفون</h1>
+      <p class="subtitle">عرض بيانات الموظفين المسجلة في النظام.</p>
+    </div>
+    <button class="refresh-button" type="button" (click)="loadEmployees()" [disabled]="loading()">
+      <span aria-hidden="true">↻</span>
+      تحديث القائمة
+    </button>
+  </header>
+
+  <section class="summary-grid" aria-label="ملخص الموظفين">
+    <article class="summary-card">
+      <span class="summary-label">إجمالي الموظفين</span>
+      <strong>{{ employees().length }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">على رأس العمل</span>
+      <strong>{{ activeCount() }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">الأقسام</span>
+      <strong>{{ departmentCount() }}</strong>
+    </article>
+  </section>
+
+  <section class="directory-card">
+    <div class="directory-toolbar">
+      <div>
+        <h2>دليل الموظفين</h2>
+        <p>ابحث بالاسم أو البريد أو المسمى الوظيفي أو القسم.</p>
+      </div>
+      <label class="search-field">
+        <span class="visually-hidden">بحث في الموظفين</span>
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="ابحث عن موظف..."
+        />
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state-message error-state" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="loadEmployees()">إعادة المحاولة</button>
+      </div>
+    } @else if (loading()) {
+      <div class="state-message" role="status">جارٍ تحميل بيانات الموظفين...</div>
+    } @else if (employees().length === 0) {
+      <div class="state-message empty-state">لا توجد بيانات موظفين لعرضها حاليًا.</div>
+    } @else if (filteredEmployees().length === 0) {
+      <div class="state-message empty-state">لا توجد نتائج تطابق بحثك.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">الموظف</th>
+              <th scope="col">المسمى الوظيفي</th>
+              <th scope="col">القسم</th>
+              <th scope="col">البريد الإلكتروني</th>
+              <th scope="col">رقم الهاتف</th>
+              <th scope="col">تاريخ التعيين</th>
+              <th scope="col">الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of filteredEmployees(); track employee.userId ?? employee.userName) {
+              <tr>
+                <td>
+                  <div class="employee-name">{{ fullName(employee) }}</div>
+                  @if (employee.userName) {
+                    <div class="secondary-text">{{ employee.userName }}</div>
+                  }
+                </td>
+                <td>{{ employee.jobName || '—' }}</td>
+                <td>{{ employee.departmentName || '—' }}</td>
+                <td>{{ employee.email || '—' }}</td>
+                <td>{{ employee.phoneNumber || '—' }}</td>
+                <td>{{ employee.hireDate ? (employee.hireDate | date: 'yyyy/MM/dd') : '—' }}</td>
+                <td>
+                  <span class="status-pill" [class.status-active]="employee.isActive === true">
+                    {{ employee.isActive === true ? 'نشط' : employee.isActive === false ? 'غير نشط' : 'غير محدد' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>عرض {{ filteredEmployees().length }} من {{ employees().length }} موظف</span>
+      </footer>
+    }
+  </section>
+</main>

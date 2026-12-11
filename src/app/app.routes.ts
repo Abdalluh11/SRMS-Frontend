@@ -42,6 +42,7 @@ import { DepartmentEmployeeComponent } from './routes/department-employee/depart
 import { DepartmentEmployeeCrudComponent } from './routes/department-employee-crud/department-employee-crud.component';
 import { BankComponentComponent } from './routes/bank-component/bank-component.component';
 import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure.component';
+import { EmployeesComponent } from './routes/employees/employees.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
 
 // import { Appshell } from './routes/appshell';
@@ -71,6 +72,7 @@ export const routes: Routes = [
       { path: 'departmentemployeecrud', component: DepartmentEmployeeCrudComponent },
       { path: 'bank', component: BankComponentComponent },
       { path: 'unitmeasure', component: UnitOfMeasureComponent },
+      { path: 'employees', component: EmployeesComponent },
       // { path: 'kitchenDepartment', component: KitchenDepartmentComponent },
       // { path: 'kitchenDepartment/:id', component: DepartmentOrdersComponent },
       // { path: 'users', component: UserListComponent },
@@ -78,7 +80,6 @@ export const routes: Routes = [
       // { path: 'edit-user/:id', component: UserFormComponent },
       // { path: 'sessionPayment' ,component: SessionPaymentComponent},
       // { path: 'localDailySales', component: LocalDailySalesComponent},
-      // { path: 'employees', component: EmployeesComponent},
 
       // { path: 'orders', component: TakeawayOrdersComponent },
       // { path: 'pos', component: MenuComponent },

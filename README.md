@@ -47,8 +47,8 @@ export const environment = {
 
 ## حالة التطوير
 
-الواجهة لا تزال قيد التطوير. لم تكتمل بعد شاشات الطلبات والمطبخ، ويحتاج التطبيق قبل البناء إلى إعداد ملفات البيئة وإضافة اعتماديتي `exceljs` و`file-saver`. خدمة SignalR موجودة في المشروع، لكن ربطها بواجهة المستخدم لم يكتمل بعد.
+الواجهة لا تزال قيد التطوير. شاشة دليل الموظفين تعرض البيانات المسجلة وتتيح البحث فيها، بينما لم تكتمل شاشات الطلبات والمطبخ بعد. خدمة SignalR موجودة في المشروع، لكن ربطها بواجهة المستخدم يحتاج إلى استكمال. للتشغيل محليًا، أنشئ ملفات البيئة وفق المثال السابق.
 
 ## English summary
 
-SRMS Frontend is an Angular 17 client for a restaurant-management system. It includes authentication, role and permission screens, bank and unit-of-measure pages, shared CRUD components, and in-progress order and kitchen integrations. The project requires local environment files and dependency fixes before a clean build.
+SRMS Frontend is an Angular 17 client for a restaurant-management system. It includes authentication, role and permission screens, an employee directory, bank and unit-of-measure pages, and in-progress order and kitchen integrations. Local environment files are required to run the application.
