@@ -501,6 +501,14 @@ tbody tr:hover {
   box-shadow: 0 24px 80px #0b142b40;
 }
 
+.product-dialog > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .dialog-header {
   flex: 0 0 auto;
   padding: 20px 23px;
@@ -526,8 +534,12 @@ tbody tr:hover {
 }
 
 .dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 19px 23px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .form-section + .form-section {
@@ -786,6 +798,7 @@ tbody tr:hover {
   .product-dialog {
     width: 100%;
     max-height: 100vh;
+    max-height: 100dvh;
     border: 0;
     border-radius: 0;
   }
