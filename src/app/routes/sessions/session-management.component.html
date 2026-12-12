@@ -1,0 +1,206 @@
+<main class="sessions-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة التشغيل</p>
+      <h1>إدارة الجلسات</h1>
+      <p class="subtitle">تابع الجلسات وحساب المستخدم المرتبط بكل جلسة، مع الحفاظ على روابط المبيعات ومصدر التغذية الراجعة.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="secondary-button" type="button" (click)="load()" [disabled]="loading()">
+        <span aria-hidden="true">↻</span>
+        تحديث القائمة
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateDialog()">
+        <span aria-hidden="true">＋</span>
+        إضافة جلسة
+      </button>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="ملخص الجلسات">
+    <article class="summary-card">
+      <span class="summary-icon sessions-icon" aria-hidden="true">▣</span>
+      <div><span class="summary-label">إجمالي الجلسات</span><strong>{{ sessions().length }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon open-icon" aria-hidden="true">◷</span>
+      <div><span class="summary-label">جلسات نشطة</span><strong>{{ activeSessionCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon account-icon" aria-hidden="true">●</span>
+      <div><span class="summary-label">حسابات مفعّلة</span><strong>{{ enabledAccountCount() }}</strong></div>
+    </article>
+  </section>
+
+  @if (noticeMessage()) {
+    <div class="notice-banner" role="status">
+      <span>{{ noticeMessage() }}</span>
+      <button type="button" aria-label="إغلاق الرسالة" (click)="noticeMessage.set('')">×</button>
+    </div>
+  }
+
+  <section class="sessions-card">
+    <div class="sessions-toolbar">
+      <div>
+        <h2>الجلسات المسجلة</h2>
+        <p>حساب المستخدم هو معرّف الجلسة المستخدم لربط المبيعات اليومية.</p>
+      </div>
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="ابحث بالمعرّف أو المستخدم أو الطاولة..."
+          aria-label="البحث في الجلسات"
+        />
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state-message error-state" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else if (loading()) {
+      <div class="state-message" role="status"><span class="spinner" aria-hidden="true"></span> جارٍ تحميل الجلسات...</div>
+    } @else if (sessions().length === 0) {
+      <div class="state-message empty-state">
+        <span class="empty-icon" aria-hidden="true">▣</span>
+        <strong>لا توجد جلسات بعد</strong>
+        <span>أضف جلسة لإنشاء حساب مستخدم مرتبط بها تلقائيًا.</span>
+        <button class="primary-button" type="button" (click)="openCreateDialog()">إضافة جلسة</button>
+      </div>
+    } @else if (filteredSessions().length === 0) {
+      <div class="state-message empty-state">لا توجد جلسات تطابق البحث.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">الجلسة / المستخدم</th>
+              <th scope="col">رقم الطاولة</th>
+              <th scope="col">FeedbackSource</th>
+              <th scope="col">حالة الجلسة</th>
+              <th scope="col">حساب المستخدم</th>
+              <th scope="col">تاريخ الإنشاء</th>
+              <th scope="col">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (session of filteredSessions(); track session.id) {
+              <tr>
+                <td class="identity-cell">
+                  <strong>{{ session.userName || 'مستخدم غير معروف' }}</strong>
+                  <span>{{ session.email || '—' }}</span>
+                  <small>User ID: {{ session.userId }} <span class="role-pill">{{ session.roleName || 'Session' }}</span></small>
+                </td>
+                <td><span class="table-pill">{{ session.tableNumber || '—' }}</span></td>
+                <td><span class="source-id">{{ session.feedbackSourceId }}</span></td>
+                <td><span class="status-pill" [class.status-open]="session.status" [class.status-closed]="!session.status">{{ session.status ? 'نشطة' : 'مغلقة' }}</span></td>
+                <td><span class="status-pill" [class.status-open]="session.isActive === true" [class.status-closed]="session.isActive !== true">{{ session.isActive === true ? 'مفعّل' : 'موقوف' }}</span></td>
+                <td>{{ formatDate(session.createdAt) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-button edit-action" type="button" (click)="openEditDialog(session)" [attr.aria-label]="'تعديل جلسة المستخدم ' + session.userId">تعديل</button>
+                    <button class="icon-button delete-action" type="button" (click)="deleteSession(session)" [disabled]="deletingId() === session.id" [attr.aria-label]="'حذف جلسة المستخدم ' + session.userId">
+                      {{ deletingId() === session.id ? 'جارٍ الحذف...' : 'حذف' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>عرض {{ filteredSessions().length }} من {{ sessions().length }} جلسة</span>
+        <span>عند الحذف يبقى FeedbackSource كما هو.</span>
+      </footer>
+    }
+  </section>
+
+  @if (dialogOpen()) {
+    <div class="dialog-backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()">
+      <section class="session-dialog" role="dialog" aria-modal="true" aria-labelledby="session-dialog-title" (click)="$event.stopPropagation()">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">بيانات الجلسة</p>
+            <h2 id="session-dialog-title">{{ editingSession() ? 'تعديل الجلسة' : 'إضافة جلسة جديدة' }}</h2>
+          </div>
+          <button class="close-button" type="button" (click)="closeDialog()" [disabled]="saving()" aria-label="إغلاق">×</button>
+        </header>
+
+        <form (ngSubmit)="saveSession()">
+          <div class="dialog-body">
+            @if (editingSession(); as session) {
+              <section class="form-section">
+                <h3>الحساب المرتبط — للعرض فقط</h3>
+                <div class="account-summary">
+                  <div><span>معرّف المستخدم</span><strong>{{ session.userId }}</strong></div>
+                  <div><span>اسم المستخدم</span><strong>{{ session.userName || '—' }}</strong></div>
+                  <div><span>البريد الإلكتروني</span><strong>{{ session.email || '—' }}</strong></div>
+                  <div><span>الدور</span><strong>{{ session.roleName || 'Session' }}</strong></div>
+                  <div><span>مصدر التغذية الراجعة</span><strong>{{ session.feedbackSourceId }}</strong></div>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <h3>إعدادات الجلسة</h3>
+                <label class="form-field">
+                  <span>رقم الطاولة <b>*</b></span>
+                  <input name="tableNumber" [(ngModel)]="form.tableNumber" maxlength="255" required />
+                </label>
+                <label class="toggle-field">
+                  <span><strong>حالة الجلسة</strong><small>إيقاف الجلسة لا يغيّر بيانات الحساب.</small></span>
+                  <input name="sessionStatus" type="checkbox" [(ngModel)]="form.status" />
+                </label>
+                <label class="toggle-field">
+                  <span><strong>حساب المستخدم مفعّل</strong><small>أزل التحديد لإيقاف الحساب المرتبط دون تغيير بياناته أو معرّفه.</small></span>
+                  <input name="isActive" type="checkbox" [(ngModel)]="form.isActive" />
+                </label>
+              </section>
+            } @else {
+              <section class="form-section">
+                <h3>حساب المستخدم المرتبط</h3>
+                <p class="section-note">سيُنشأ حساب من النوع Session، وسيصبح User ID هو معرّف الجلسة. يُسنَد دور Session تلقائيًا من الخادم.</p>
+                <div class="form-grid">
+                  <label class="form-field">
+                    <span>اسم المستخدم <b>*</b></span>
+                    <input name="userName" [(ngModel)]="form.userName" maxlength="100" required autocomplete="username" placeholder="أدخل اسم المستخدم" />
+                  </label>
+                  <label class="form-field">
+                    <span>البريد الإلكتروني <b>*</b></span>
+                    <input name="email" type="email" [(ngModel)]="form.email" maxlength="256" required autocomplete="email" placeholder="name@example.com" />
+                  </label>
+                  <label class="form-field">
+                    <span>كلمة المرور <b>*</b></span>
+                    <input name="password" type="password" [(ngModel)]="form.password" required autocomplete="new-password" />
+                  </label>
+                  <label class="form-field">
+                    <span>تأكيد كلمة المرور <b>*</b></span>
+                    <input name="confirmPassword" type="password" [(ngModel)]="form.confirmPassword" required autocomplete="new-password" />
+                  </label>
+                  <label class="form-field full-width">
+                    <span>رقم الطاولة <b>*</b></span>
+                    <input name="tableNumber" [(ngModel)]="form.tableNumber" maxlength="255" required placeholder="مثال: 12" />
+                  </label>
+                </div>
+              </section>
+            }
+
+            @if (formError()) {
+              <div class="form-error" role="alert">{{ formError() }}</div>
+            }
+          </div>
+          <footer class="dialog-actions">
+            <button class="secondary-button" type="button" (click)="closeDialog()" [disabled]="saving()">إلغاء</button>
+            <button class="primary-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'جارٍ الحفظ...' : (editingSession() ? 'حفظ التعديلات' : 'إنشاء الجلسة والحساب') }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</main>

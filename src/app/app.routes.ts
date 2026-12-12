@@ -46,6 +46,7 @@ import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
 import { ProductsComponent } from './routes/products/products.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
+import { SessionManagementComponent } from './routes/sessions/session-management.component';
 
 // import { Appshell } from './routes/appshell';
 
@@ -82,7 +83,11 @@ export const routes: Routes = [
       { path: 'bank', component: BankComponentComponent },
       { path: 'unitmeasure', component: UnitOfMeasureComponent },
       { path: 'employees', component: EmployeesComponent },
+
       { path: 'customers', component: CustomersComponent },
+
+      { path: 'sessions', component: SessionManagementComponent },
+
       // { path: 'kitchenDepartment', component: KitchenDepartmentComponent },
       // { path: 'kitchenDepartment/:id', component: DepartmentOrdersComponent },
       // { path: 'users', component: UserListComponent },
