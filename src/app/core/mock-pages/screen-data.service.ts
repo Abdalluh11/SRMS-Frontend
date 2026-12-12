@@ -1,22 +1,9 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, forkJoin, map } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 export type ScreenKey = 'products' | 'inventory' | 'orders' | 'kitchen' | 'kitchen-departments';
-export type ScreenDataMode = 'json' | 'api';
 export type ScreenDataSource = 'json' | 'api';
-
-/**
- * مصدر بيانات الشاشات الجديدة فقط.
- * عند جاهزية الـAPI غيّر القيمة إلى 'api' وأضف المسارات في API_ENDPOINTS أدناه.
- * الشاشات المرتبطة حاليًا بالـAPI لا تمر عبر هذه الخدمة ولا تتأثر بهذا الخيار.
- */
-export const SCREEN_DATA_MODE: ScreenDataMode = 'json';
-
-const API_ENDPOINTS: Partial<Record<ScreenKey, string>> = {
-  // هذا المسار موجود في الـAPI؛ بقية المسارات تُضاف هنا عندما تصبح جاهزة.
-  products: '/Products/pagination?PageNumber=1&PageSize=100',
-};
 
 export interface ScreenColumn {
   field: string;
@@ -31,6 +18,30 @@ export interface ScreenPageData {
   columns: ScreenColumn[];
   rows: Record<string, unknown>[];
 }
+
+interface ApiScreenConfig {
+  endpoint: string;
+  metadata: Omit<ScreenPageData, 'dataSource' | 'rows'>;
+}
+
+// أضف الشاشة هنا عند نقلها من JSON إلى API. الصفحات غير المدرجة تبقى على ملفات JSON.
+const API_SCREENS: Partial<Record<ScreenKey, ApiScreenConfig>> = {
+  inventory: {
+    endpoint: '/Inventory',
+    metadata: {
+      title: 'المخزون',
+      description: 'عرض المخازن المسجلة في النظام.',
+      entity: 'Inventory',
+      columns: [
+        { field: 'id', label: 'رقم المخزن' },
+        { field: 'name', label: 'اسم المخزن' },
+        { field: 'location', label: 'الموقع' },
+        { field: 'type', label: 'النوع' },
+        { field: 'accountId', label: 'رقم الحساب' },
+      ],
+    },
+  },
+};
 
 export interface DashboardData {
   title: string;
@@ -56,19 +67,20 @@ export class ScreenDataService {
   }
 
   getPage(key: ScreenKey): Observable<ScreenPageData> {
-    const fileRequest = this.assetsHttp.get<ScreenPageData>(`/assets/jsons/${key}.json`);
-
-    if (SCREEN_DATA_MODE === 'json' || !API_ENDPOINTS[key]) {
-      return fileRequest.pipe(map((definition) => ({ ...definition, dataSource: 'json' as const })));
+    const apiScreen = API_SCREENS[key];
+    if (apiScreen) {
+      return this.apiHttp.get<unknown>(apiScreen.endpoint).pipe(
+        map((response) => ({
+          ...apiScreen.metadata,
+          dataSource: 'api' as const,
+          rows: this.extractRows(response),
+        }))
+      );
     }
 
-    return forkJoin({ definition: fileRequest, response: this.apiHttp.get<unknown>(API_ENDPOINTS[key]!) }).pipe(
-      map(({ definition, response }) => ({
-        ...definition,
-        dataSource: 'api' as const,
-        rows: this.extractRows(response),
-      }))
-    );
+    return this.assetsHttp
+      .get<ScreenPageData>(`/assets/jsons/${key}.json`)
+      .pipe(map((definition) => ({ ...definition, dataSource: 'json' as const })));
   }
 
   private extractRows(response: unknown): Record<string, unknown>[] {

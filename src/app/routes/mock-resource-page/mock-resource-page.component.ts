@@ -70,7 +70,7 @@ export class MockResourcePageComponent {
         next: page => this.page.set(page),
         error: () => {
           this.page.set(null);
-          this.errorMessage.set('تعذّر تحميل بيانات هذه الشاشة. تحقق من ملف JSON ثم أعد المحاولة.');
+          this.errorMessage.set('تعذّر تحميل بيانات هذه الشاشة. تحقق من اتصال مصدر البيانات ثم أعد المحاولة.');
           this.loading.set(false);
         },
         complete: () => this.loading.set(false),
