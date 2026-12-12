@@ -84,7 +84,8 @@ export class KitchensComponent {
       .subscribe({
         next: ({ kitchens, options }) => {
           const records = this.unwrap(kitchens);
-          const choices = this.unwrap(options);
+          const rawChoices = this.unwrap(options);
+          const choices = Array.isArray(rawChoices) ? rawChoices[0] : rawChoices;
           this.kitchens.set(Array.isArray(records) ? records : []);
           this.managers.set(choices?.managers ?? []);
           this.kitchenRoleId.set(choices?.kitchenRoleId ?? null);

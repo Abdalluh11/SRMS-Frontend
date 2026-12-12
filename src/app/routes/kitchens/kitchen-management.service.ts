@@ -62,8 +62,8 @@ export class KitchenManagementService {
     return this.http.get<ApiEnvelope<KitchenRecord[]>>(this.basePath);
   }
 
-  getOptions(): Observable<ApiEnvelope<KitchenOptions>> {
-    return this.http.get<ApiEnvelope<KitchenOptions>>(`${this.basePath}/Options`);
+  getOptions(): Observable<ApiEnvelope<KitchenOptions | KitchenOptions[]>> {
+    return this.http.get<ApiEnvelope<KitchenOptions | KitchenOptions[]>>(`${this.basePath}/Options`);
   }
 
   createKitchen(payload: KitchenCreatePayload): Observable<ApiEnvelope<string>> {
