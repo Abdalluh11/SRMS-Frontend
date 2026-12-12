@@ -1,0 +1,123 @@
+.department-management {
+  color: #1f2937;
+}
+
+.page-heading,
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading h1,
+.panel-heading h2 {
+  color: #172554;
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: #2563eb;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.summary-card {
+  min-width: 92px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.8rem;
+  background: #fff;
+  text-align: center;
+}
+
+.summary-card span,
+.summary-card strong {
+  display: block;
+}
+
+.summary-card span {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.summary-card strong {
+  color: #1d4ed8;
+  font-size: 1.15rem;
+}
+
+.panel {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+}
+
+.panel-heading {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.department-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.department-form .form-control {
+  flex: 1 1 280px;
+}
+
+.department-name {
+  font-weight: 650;
+}
+
+.department-id {
+  margin-inline-start: 0.6rem;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.employee-search {
+  max-width: 340px;
+}
+
+.department-select {
+  min-width: 190px;
+}
+
+table thead th {
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+table tbody td {
+  padding: 0.85rem 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .page-heading,
+  .assignments-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary {
+    align-self: stretch;
+  }
+
+  .summary-card {
+    flex: 1;
+  }
+
+  .employee-search {
+    max-width: none;
+    width: 100%;
+  }
+}

@@ -36,8 +36,7 @@ import { RegisterComponent } from './routes/sessions/register/register.component
 // import { EmployeesComponent } from './components/employees/employees.component';
 import { TestUsersComponent } from './routes/testuser/testuser.component';
 import { RolesAppComponent } from './routes/roles/pages/role-list/roles-app.component';
-import { DepartmentEmployeeComponent } from './routes/department-employee/department-employee/department-employee.component';
-import { DepartmentEmployeeCrudComponent } from './routes/department-employee-crud/department-employee-crud.component';
+import { DepartmentEmployeeManagementComponent } from './routes/department-employee/department-employee-management.component';
 import { BankComponentComponent } from './routes/bank-component/bank-component.component';
 import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure.component';
 import { EmployeesComponent } from './routes/employees/employees.component';
@@ -77,8 +76,8 @@ export const routes: Routes = [
 
       { path: 'testuser', component: TestUsersComponent },
       { path: 'roles', component: RolesAppComponent },
-      { path: 'DepartmentEmployee', component: DepartmentEmployeeComponent },
-      { path: 'departmentemployeecrud', component: DepartmentEmployeeCrudComponent },
+      { path: 'DepartmentEmployee', component: DepartmentEmployeeManagementComponent },
+      { path: 'departmentemployeecrud', redirectTo: 'DepartmentEmployee', pathMatch: 'full' },
       { path: 'bank', component: BankComponentComponent },
       { path: 'unitmeasure', component: UnitOfMeasureComponent },
       { path: 'employees', component: EmployeesComponent },

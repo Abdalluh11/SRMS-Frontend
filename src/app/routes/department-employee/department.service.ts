@@ -41,7 +41,12 @@
 // departmentService.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ApiResponse, DepartmentEmployee, PaginatedResponse } from '../models/models';
+import {
+  ApiResponse,
+  DepartmentEmployee,
+  DepartmentEmployeeAssignment,
+  PaginatedResponse,
+} from '../models/models';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -118,6 +123,18 @@ export class DepartmentService {
   delete(id: number): Observable<ApiResponse<any>> {
     return this.http
       .delete<ApiResponse<any>>(`${this.baseUrl}/Delete/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  getEmployeeAssignments(): Observable<ApiResponse<DepartmentEmployeeAssignment[]>> {
+    return this.http
+      .get<ApiResponse<DepartmentEmployeeAssignment[]>>(`${this.baseUrl}/EmployeeAssignments`)
+      .pipe(catchError(this.handleError));
+  }
+
+  assignEmployee(employeeId: number, departmentId: number): Observable<ApiResponse<unknown>> {
+    return this.http
+      .put<ApiResponse<unknown>>(`${this.baseUrl}/AssignEmployee`, { employeeId, departmentId })
       .pipe(catchError(this.handleError));
   }
 }
