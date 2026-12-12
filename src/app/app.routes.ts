@@ -41,6 +41,7 @@ import { DepartmentEmployeeCrudComponent } from './routes/department-employee-cr
 import { BankComponentComponent } from './routes/bank-component/bank-component.component';
 import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure.component';
 import { EmployeesComponent } from './routes/employees/employees.component';
+import { CustomersComponent } from './routes/customers/customers.component';
 import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
@@ -80,6 +81,7 @@ export const routes: Routes = [
       { path: 'bank', component: BankComponentComponent },
       { path: 'unitmeasure', component: UnitOfMeasureComponent },
       { path: 'employees', component: EmployeesComponent },
+      { path: 'customers', component: CustomersComponent },
       // { path: 'kitchenDepartment', component: KitchenDepartmentComponent },
       // { path: 'kitchenDepartment/:id', component: DepartmentOrdersComponent },
       // { path: 'users', component: UserListComponent },

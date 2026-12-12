@@ -1,0 +1,129 @@
+<main class="customers-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة علاقات العملاء</p>
+      <h1>العملاء</h1>
+      <p class="subtitle">إدارة حسابات العملاء وبيانات التواصل والعناوين المرتبطة بها.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="secondary-button" type="button" (click)="loadCustomers()" [disabled]="loading()">
+        <span aria-hidden="true">↻</span> تحديث القائمة
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateForm()">＋ إضافة عميل</button>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="ملخص العملاء">
+    <article class="summary-card"><span class="summary-label">إجمالي العملاء</span><strong>{{ customers().length }}</strong></article>
+    <article class="summary-card"><span class="summary-label">حسابات نشطة</span><strong>{{ activeCount() }}</strong></article>
+    <article class="summary-card"><span class="summary-label">حسابات موقوفة</span><strong>{{ inactiveCount() }}</strong></article>
+  </section>
+
+  <section class="directory-card">
+    <div class="directory-toolbar">
+      <div>
+        <h2>دليل العملاء</h2>
+        <p>البحث بالاسم أو اسم المستخدم أو البريد أو الهاتف أو المدينة.</p>
+      </div>
+      <label class="search-field">
+        <span class="visually-hidden">بحث في العملاء</span>
+        <span aria-hidden="true">⌕</span>
+        <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" placeholder="ابحث عن عميل..." />
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state-message error-state" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="loadCustomers()">إعادة المحاولة</button>
+      </div>
+    } @else if (loading()) {
+      <div class="state-message" role="status">جارٍ تحميل بيانات العملاء...</div>
+    } @else if (customers().length === 0) {
+      <div class="state-message empty-state">لا توجد بيانات عملاء لعرضها حاليًا.</div>
+    } @else if (filteredCustomers().length === 0) {
+      <div class="state-message empty-state">لا توجد نتائج تطابق بحثك.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">العميل</th>
+              <th scope="col">البريد الإلكتروني</th>
+              <th scope="col">رقم الهاتف</th>
+              <th scope="col">المدينة والعنوان</th>
+              <th scope="col">الدور</th>
+              <th scope="col">الحالة</th>
+              <th scope="col">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of filteredCustomers(); track customer.id) {
+              <tr>
+                <td><div class="customer-name">{{ fullName(customer) }}</div><div class="secondary-text">{{ customer.userName }}</div></td>
+                <td>{{ customer.email || '—' }}</td>
+                <td>{{ customer.phone || '—' }}</td>
+                <td>
+                  <div>{{ customer.city || '—' }}</div>
+                  @if (customer.street || customer.apartmentNumber) {
+                    <div class="secondary-text">{{ customer.street || '' }} {{ customer.apartmentNumber || '' }}</div>
+                  }
+                </td>
+                <td>{{ customer.roleName || 'Customer' }}</td>
+                <td><span class="status-pill" [class.status-active]="customer.isActive" [class.status-inactive]="!customer.isActive">{{ customer.isActive ? 'نشط' : 'موقوف' }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="text-button" type="button" (click)="openEditForm(customer)">تعديل</button>
+                    @if (customer.isActive) {
+                      <button class="text-button danger-button" type="button" [disabled]="statusUpdatingId() === customer.id" (click)="setActive(customer, false)">إيقاف</button>
+                    } @else {
+                      <button class="text-button" type="button" [disabled]="statusUpdatingId() === customer.id" (click)="setActive(customer, true)">تفعيل</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">عرض {{ filteredCustomers().length }} من {{ customers().length }} عميل</footer>
+    }
+  </section>
+
+  @if (formOpen()) {
+    <div class="modal-backdrop" (click)="closeForm()" (keydown.escape)="closeForm()">
+      <section class="customer-dialog" role="dialog" aria-modal="true" aria-labelledby="customer-form-title" (click)="$event.stopPropagation()">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">حساب عميل</p>
+            <h2 id="customer-form-title">{{ editingCustomer() ? 'تعديل بيانات العميل' : 'إضافة عميل جديد' }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="إغلاق" (click)="closeForm()">×</button>
+        </header>
+
+        <form [formGroup]="form" (ngSubmit)="saveCustomer()" novalidate>
+          <div class="form-grid">
+            <label>الاسم الأول <input formControlName="firstName" autocomplete="given-name" /></label>
+            <label>الاسم الأوسط <input formControlName="middleName" /></label>
+            <label>اسم العائلة <input formControlName="lastName" autocomplete="family-name" /></label>
+            <label>اسم المستخدم <input formControlName="userName" autocomplete="username" /></label>
+            <label>البريد الإلكتروني <input type="email" formControlName="email" autocomplete="email" /></label>
+            @if (!editingCustomer()) {
+              <label>كلمة المرور <input type="password" formControlName="password" autocomplete="new-password" /><small>ثمانية أحرف على الأقل، وتتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.</small></label>
+            }
+            <label>رقم الهاتف <input type="tel" formControlName="phone" autocomplete="tel" /></label>
+            <label>المدينة <input formControlName="city" autocomplete="address-level2" /></label>
+            <label>الشارع <input formControlName="street" autocomplete="street-address" /></label>
+            <label>رقم الشقة <input formControlName="apartmentNumber" /></label>
+          </div>
+
+          @if (formError()) { <div class="form-error" role="alert">{{ formError() }}</div> }
+          <footer class="dialog-actions">
+            <button class="secondary-button" type="button" (click)="closeForm()" [disabled]="saving()">إلغاء</button>
+            <button class="primary-button" type="submit" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ...' : editingCustomer() ? 'حفظ التعديلات' : 'إنشاء حساب العميل' }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</main>
