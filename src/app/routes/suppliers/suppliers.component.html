@@ -1,0 +1,59 @@
+<div class="suppliers-page" dir="rtl">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">إدارة المشتريات</span>
+      <h1>الموردون</h1>
+      <p>إدارة الموردين مع تتبع علاقة المستخدم بالطرف والمورد والحساب المالي.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="cancel(); clearAlerts()">+ مورد جديد</button>
+  </header>
+
+  @if (message) { <div class="alert success">{{ message }}</div> }
+  @if (error) { <div class="alert error">{{ error }}</div> }
+
+  <section class="form-card">
+    <div class="section-title">
+      <div><span class="section-kicker">{{ editingId === null ? 'إضافة سجل' : 'تعديل سجل' }}</span><h2>{{ editingId === null ? 'بيانات المورد الجديد' : 'تعديل بيانات المورد' }}</h2></div>
+      @if (editingId !== null) { <span class="relation-badge">Supplier #{{ editingId }}</span> }
+    </div>
+    <div class="form-grid">
+      <label>اسم المستخدم<input [(ngModel)]="form.userName" placeholder="supplier.username" /></label>
+      <label>البريد الإلكتروني<input type="email" [(ngModel)]="form.email" placeholder="supplier@restaurant.com" /></label>
+      <label>الاسم الأول<input [(ngModel)]="form.firstName" /></label>
+      <label>الاسم الأوسط<input [(ngModel)]="form.middleName" /></label>
+      <label>اسم العائلة<input [(ngModel)]="form.lastName" /></label>
+      <label>الهاتف<input [(ngModel)]="form.phone" /></label>
+      @if (editingId === null) {
+        <label>كلمة المرور<input type="password" [(ngModel)]="form.password" /></label>
+        <label>تأكيد كلمة المرور<input type="password" [(ngModel)]="form.confirmPassword" /></label>
+      }
+      <label>المدينة<input [(ngModel)]="form.city" /></label>
+      <label>الشارع<input [(ngModel)]="form.street" /></label>
+      <label>رقم الشقة<input [(ngModel)]="form.apartmentNumber" /></label>
+    </div>
+    <div class="form-actions"><button class="primary-button" type="button" [disabled]="saving" (click)="save()">{{ saving ? 'جارٍ الحفظ...' : (editingId === null ? 'حفظ المورد' : 'تحديث المورد') }}</button><button class="ghost-button" type="button" (click)="cancel()">إلغاء</button></div>
+  </section>
+
+  <section class="table-card">
+    <div class="table-toolbar"><div><span class="section-kicker">سجل الموردين</span><h2>الموردون المسجلون <span>{{ suppliers.length }}</span></h2></div><input class="search" [(ngModel)]="search" (ngModelChange)="applyFilter()" placeholder="بحث بالاسم أو البريد أو رقم المورد..." /></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المورد</th><th>بيانات الدخول</th><th>مفاتيح الترابط</th><th>الاتصال</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          @if (loading) { <tr><td colspan="6" class="empty">جارٍ تحميل البيانات من قاعدة البيانات...</td></tr> }
+          @else if (filteredSuppliers.length === 0) { <tr><td colspan="6" class="empty">لا توجد سجلات موردين مطابقة.</td></tr> }
+          @else { @for (supplier of filteredSuppliers; track supplier.userId) {
+            <tr>
+              <td><strong>{{ supplier.fullName || ((supplier.firstName || '') + ' ' + (supplier.lastName || '')) }}</strong><small>{{ supplier.partyType || 'Supplier' }}</small></td>
+              <td><strong>{{ supplier.userName }}</strong><small>{{ supplier.email }}</small></td>
+              <td><div class="keys"><span>User {{ supplier.userId }}</span><span>Party {{ supplier.partyId || '—' }}</span><span>Supplier {{ supplier.supplierId || '—' }}</span><span>Account {{ supplier.supplierAccountId || '—' }}</span></div></td>
+              <td>{{ supplier.phoneNumber || supplier.phones || '—' }}</td>
+              <td><span class="status" [class.inactive]="!supplier.isActive">{{ supplier.isActive ? 'نشط' : 'غير نشط' }}</span></td>
+              <td class="actions"><button type="button" (click)="edit(supplier)">تعديل</button><button class="danger" type="button" (click)="remove(supplier)">حذف</button></td>
+            </tr>
+          } }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
