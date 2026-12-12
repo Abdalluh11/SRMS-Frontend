@@ -27,6 +27,15 @@ export class DepartmentEmployeeManagementComponent {
   readonly selectedDepartmentByEmployeeId = signal<Record<number, number>>({});
 
   readonly isEditMode = computed(() => (this.form().id ?? 0) > 0);
+  readonly employeesWithDepartment = computed(() => {
+    const departmentIds = new Set(this.departments().map(department => department.id));
+    return this.employees().filter(
+      employee => employee.departmentId !== null && departmentIds.has(employee.departmentId)
+    ).length;
+  });
+  readonly employeesWithoutDepartment = computed(
+    () => this.employees().length - this.employeesWithDepartment()
+  );
   readonly filteredEmployees = computed(() => {
     const query = this.searchQuery().trim().toLocaleLowerCase();
     if (!query) return this.employees();
