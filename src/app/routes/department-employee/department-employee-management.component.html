@@ -1,0 +1,231 @@
+<main class="department-management" dir="rtl">
+  <section class="hero-panel" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <div class="hero-kicker"><span class="kicker-dot"></span> لوحة الموارد البشرية</div>
+      <h1 id="page-title">إدارة <span>الأقسام</span><br />والموظفين</h1>
+      <p>مكان واحد لتنظيم هيكل الأقسام، متابعة ارتباط الموظفين، ونقلهم بين الفرق بسهولة.</p>
+      <div class="hero-actions">
+        <button class="hero-refresh" type="button" (click)="loadData()" [disabled]="loading()">
+          <span class="refresh-mark" aria-hidden="true">↻</span>
+          {{ loading() ? 'جارٍ التحديث…' : 'تحديث البيانات' }}
+        </button>
+        <span class="hero-note">التغييرات تُحفظ مباشرة في النظام</span>
+      </div>
+    </div>
+
+    <div class="hero-metrics" aria-label="ملخص الأقسام والموظفين">
+      <article class="metric-card metric-primary">
+        <span class="metric-symbol">01</span>
+        <span class="metric-label">إجمالي الأقسام</span>
+        <strong>{{ departments().length }}</strong>
+        <span class="metric-caption">قسم مسجل</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-symbol">02</span>
+        <span class="metric-label">إجمالي الموظفين</span>
+        <strong>{{ employees().length }}</strong>
+        <span class="metric-caption">موظف في النظام</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-symbol">03</span>
+        <span class="metric-label">مرتبطون بأقسام</span>
+        <strong>{{ employeesWithDepartment() }}</strong>
+        <span class="metric-caption">إسناد قائم</span>
+      </article>
+      <article class="metric-card metric-attention">
+        <span class="metric-symbol">04</span>
+        <span class="metric-label">بحاجة لمراجعة</span>
+        <strong>{{ employeesWithoutDepartment() }}</strong>
+        <span class="metric-caption">قسم غير معروف أو غير محدد</span>
+      </article>
+    </div>
+    <span class="hero-orb hero-orb-one" aria-hidden="true"></span>
+    <span class="hero-orb hero-orb-two" aria-hidden="true"></span>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="notice notice-error" role="alert"><span class="notice-mark">!</span>{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="notice notice-success" role="status"><span class="notice-mark">✓</span>{{ successMessage() }}</div>
+  }
+
+  <section class="departments-section" aria-labelledby="departments-title">
+    <div class="section-heading">
+      <div class="section-heading-copy">
+        <span class="section-kicker">01 <span>/</span> إدارة الهيكل</span>
+        <h2 id="departments-title">الأقسام</h2>
+        <p>أنشئ الأقسام وعدّلها. لا يمكن حذف قسم قبل نقل الموظفين المرتبطين به.</p>
+      </div>
+      <div class="section-count"><strong>{{ departments().length }}</strong><span>قسم</span></div>
+    </div>
+
+    <form class="department-form" (ngSubmit)="saveDepartment()">
+      <div class="form-intro">
+        <span class="form-icon" aria-hidden="true">+</span>
+        <div>
+          <h3>{{ isEditMode() ? 'تعديل بيانات القسم' : 'إضافة قسم جديد' }}</h3>
+          <p>اكتب اسمًا واضحًا يسهل على فريقك التعرف عليه.</p>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="department-name">اسم القسم</label>
+        <input
+          id="department-name"
+          name="departmentName"
+          type="text"
+          maxlength="255"
+          required
+          autocomplete="off"
+          placeholder="مثال: الموارد البشرية"
+          [ngModel]="form().name"
+          (ngModelChange)="setDepartmentName($event)"
+        />
+      </div>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'جارٍ الحفظ…' : isEditMode() ? 'حفظ التعديلات' : 'إضافة القسم' }}
+        </button>
+        @if (isEditMode()) {
+          <button class="button button-light" type="button" (click)="resetForm()">إلغاء التعديل</button>
+        }
+      </div>
+    </form>
+
+    <div class="department-grid">
+      @if (loading() && departments().length === 0) {
+        <div class="empty-panel">جارٍ تحميل الأقسام…</div>
+      } @else {
+        @for (department of departments(); track department.id) {
+          <article class="department-card">
+            <div class="department-card-top">
+              <div class="department-emblem" aria-hidden="true">ق</div>
+              <span class="department-code">قسم #{{ department.id }}</span>
+              <span class="department-status"><span></span> نشط</span>
+            </div>
+            <h3>{{ department.name }}</h3>
+            <div class="department-card-summary">
+              <span>الموظفون المرتبطون</span>
+              <strong>{{ departmentEmployeeCount(department.id) }}</strong>
+            </div>
+            <div class="department-card-actions">
+              <button class="button button-edit" type="button" (click)="editDepartment(department)">
+                تعديل القسم
+              </button>
+              <button
+                class="button button-delete"
+                type="button"
+                [disabled]="saving()"
+                (click)="deleteDepartment(department)"
+              >
+                حذف
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-panel">
+            <strong>لا توجد أقسام بعد</strong>
+            <span>استخدم النموذج أعلاه لإضافة أول قسم إلى النظام.</span>
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="employees-section" aria-labelledby="employee-assignments-title">
+    <div class="employee-section-heading">
+      <div>
+        <span class="section-kicker">02 <span>/</span> إدارة التوزيع</span>
+        <h2 id="employee-assignments-title">إسناد ونقل الموظفين</h2>
+        <p>راجع القسم الحالي لكل موظف، ثم اختر القسم الجديد واضغط «نقل الموظف» للتأكيد.</p>
+      </div>
+      <div class="employee-total"><strong>{{ filteredEmployees().length }}</strong><span>موظف ظاهر</span></div>
+    </div>
+
+    <div class="employee-toolbar">
+      <div class="toolbar-title">
+        <span class="toolbar-icon" aria-hidden="true">⌕</span>
+        <div><strong>دليل الموظفين</strong><span>ابحث أو غيّر إسناد الموظف من الصف نفسه</span></div>
+      </div>
+      <label class="search-field">
+        <span class="visually-hidden">بحث في الموظفين</span>
+        <span class="search-symbol" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="ابحث بالاسم أو المسمى أو القسم…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </label>
+    </div>
+
+    <div class="table-scroll">
+      <table class="employee-table">
+        <thead>
+          <tr>
+            <th scope="col">الموظف</th>
+            <th scope="col">المسمى الوظيفي</th>
+            <th scope="col">القسم الحالي</th>
+            <th scope="col">النقل إلى</th>
+            <th scope="col" class="action-heading">تأكيد النقل</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="5" class="table-state">جارٍ تحميل بيانات الموظفين…</td></tr>
+          } @else {
+            @for (employee of filteredEmployees(); track employee.employeeId) {
+              <tr>
+                <td>
+                  <div class="employee-cell">
+                    <span class="employee-avatar">{{ employeeName(employee).charAt(0) }}</span>
+                    <span><strong>{{ employeeName(employee) }}</strong><small>{{ employee.userName || 'موظف #' + employee.employeeId }}</small></span>
+                  </div>
+                </td>
+                <td><span class="job-label">{{ employee.jobName || 'غير محدد' }}</span></td>
+                <td>
+                  <span class="current-department" [class.department-missing]="!employee.departmentName">
+                    <span></span>{{ employee.departmentName || 'غير محدد' }}
+                  </span>
+                </td>
+                <td>
+                  <select
+                    class="department-select"
+                    [ngModel]="targetDepartmentId(employee.employeeId)"
+                    (ngModelChange)="setTargetDepartment(employee.employeeId, $event)"
+                    [name]="'department-' + employee.employeeId"
+                    [attr.aria-label]="'القسم الجديد للموظف ' + employeeName(employee)"
+                  >
+                    <option [ngValue]="0">اختر القسم الجديد</option>
+                    @if (employee.departmentId && !hasDepartment(employee.departmentId)) {
+                      <option [ngValue]="employee.departmentId">{{ employee.departmentName || 'القسم الحالي غير موجود' }}</option>
+                    }
+                    @for (department of departments(); track department.id) {
+                      <option [ngValue]="department.id">{{ department.name }}</option>
+                    }
+                  </select>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="button button-transfer"
+                    type="button"
+                    [disabled]="saving() || !canTransfer(employee)"
+                    (click)="transferEmployee(employee)"
+                  >نقل الموظف</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="table-state">لا يوجد موظفون مطابقون للبحث.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="employee-footer">
+      <span>عرض <strong>{{ filteredEmployees().length }}</strong> من <strong>{{ employees().length }}</strong> موظف</span>
+      <span>كل موظف مرتبط بقسم واحد فقط</span>
+    </footer>
+  </section>
+
+  <p class="page-footnote">إدارة الأقسام والارتباطات تتم من خلال بيانات النظام الفعلية.</p>
+</main>

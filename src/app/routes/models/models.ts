@@ -40,6 +40,16 @@ export interface DepartmentEmployee {
   name: string;
 }
 
+export interface DepartmentEmployeeAssignment {
+  employeeId: number;
+  userId: number | null;
+  userName: string | null;
+  fullName: string | null;
+  jobName: string | null;
+  departmentId: number | null;
+  departmentName: string | null;
+}
+
 export interface InvoiceItem {
   product: Product;
   quantity: number;
