@@ -19,6 +19,21 @@ export interface ScreenPageData {
   rows: Record<string, unknown>[];
 }
 
+export interface InventoryWritePayload {
+  name: string;
+  location: string | null;
+  type?: 'Main' | 'Sub';
+}
+
+export interface ApiResponse<T> {
+  succeeded?: boolean;
+  Succeeded?: boolean;
+  message?: string;
+  Message?: string;
+  data?: T[];
+  Data?: T[];
+}
+
 interface ApiScreenConfig {
   endpoint: string;
   metadata: Omit<ScreenPageData, 'dataSource' | 'rows'>;
@@ -81,6 +96,18 @@ export class ScreenDataService {
     return this.assetsHttp
       .get<ScreenPageData>(`/assets/jsons/${key}.json`)
       .pipe(map((definition) => ({ ...definition, dataSource: 'json' as const })));
+  }
+
+  createInventory(payload: InventoryWritePayload): Observable<ApiResponse<Record<string, unknown>>> {
+    return this.apiHttp.post<ApiResponse<Record<string, unknown>>>('/Inventory', payload);
+  }
+
+  updateInventory(id: number, payload: InventoryWritePayload): Observable<ApiResponse<Record<string, unknown>>> {
+    return this.apiHttp.put<ApiResponse<Record<string, unknown>>>(`/Inventory/${id}`, payload);
+  }
+
+  deleteInventory(id: number): Observable<ApiResponse<string>> {
+    return this.apiHttp.delete<ApiResponse<string>>(`/Inventory/${id}`);
   }
 
   private extractRows(response: unknown): Record<string, unknown>[] {

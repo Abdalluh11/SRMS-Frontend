@@ -20,6 +20,11 @@
         <span></span>
         {{ currentPage.dataSource === 'api' ? 'بيانات مباشرة من API' : 'بيانات تجريبية من JSON' }}
       </div>
+      @if (isInventoryPage()) {
+        <button type="button" class="primary-button" (click)="beginCreateInventory()" [disabled]="inventorySaving()">
+          إضافة مخزن
+        </button>
+      }
     </header>
 
     <section class="summary-row" aria-label="ملخص البيانات">
@@ -49,6 +54,77 @@
       </label>
     </section>
 
+    @if (isInventoryPage() && inventoryNotice()) {
+      <p class="operation-message success" role="status">{{ inventoryNotice() }}</p>
+    }
+    @if (isInventoryPage() && inventoryError() && !inventoryEditorOpen()) {
+      <p class="operation-message error" role="alert">{{ inventoryError() }}</p>
+    }
+
+    @if (isInventoryPage() && inventoryEditorOpen()) {
+      <section class="inventory-editor" aria-labelledby="inventory-editor-title">
+        <div class="editor-heading">
+          <h2 id="inventory-editor-title">{{ inventoryEditingId() === null ? 'إضافة مخزن' : 'تعديل المخزن' }}</h2>
+          <p>يتم إنشاء الحساب المرتبط تلقائيًا وفق إعدادات النظام.</p>
+        </div>
+        <form (ngSubmit)="saveInventory()" #inventoryForm="ngForm">
+          <label>
+            <span>اسم المخزن <b aria-hidden="true">*</b></span>
+            <input
+              type="text"
+              name="inventoryName"
+              [ngModel]="inventoryName()"
+              (ngModelChange)="inventoryName.set($event)"
+              maxlength="255"
+              required
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span>الموقع</span>
+            <input
+              type="text"
+              name="inventoryLocation"
+              [ngModel]="inventoryLocation()"
+              (ngModelChange)="inventoryLocation.set($event)"
+              maxlength="255"
+              autocomplete="off"
+            />
+          </label>
+          @if (inventoryEditingId() === null) {
+            <label>
+              <span>نوع المخزن</span>
+              <select
+                name="inventoryType"
+                [ngModel]="inventoryType()"
+                (ngModelChange)="inventoryType.set($event)"
+              >
+                <option value="Sub">فرعي</option>
+                <option value="Main">رئيسي</option>
+              </select>
+            </label>
+          } @else {
+            <div class="readonly-field">
+              <span>نوع المخزن</span>
+              <strong>{{ inventoryType() === 'Main' ? 'رئيسي' : 'فرعي' }}</strong>
+              <small>لا يمكن تغيير النوع لأن له ارتباطات في النظام.</small>
+            </div>
+          }
+          @if (inventoryError()) {
+            <p class="form-error" role="alert">{{ inventoryError() }}</p>
+          }
+          <div class="editor-actions">
+            <button class="primary-button" type="submit" [disabled]="inventorySaving() || inventoryForm.invalid">
+              {{ inventorySaving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+            </button>
+            <button class="secondary-button" type="button" (click)="closeInventoryEditor()" [disabled]="inventorySaving()">
+              إلغاء
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
     <section class="table-card">
       <!-- <div class="table-heading">
         <div>
@@ -67,6 +143,9 @@
             <tr>
               @for (column of currentPage.columns; track column.field) {
                 <th scope="col">{{ column.label }}</th>
+              }
+              @if (isInventoryPage()) {
+                <th scope="col" class="actions-heading">الإجراءات</th>
               }
             </tr>
           </thead>
@@ -95,10 +174,20 @@
               >
                 {{ formatCell(column.field, row[column.field]) }}
               </td>
+              @if (isInventoryPage()) {
+                <td class="actions-cell">
+                  <button type="button" class="row-button" (click)="beginEditInventory(row)" [disabled]="inventorySaving()">
+                    تعديل
+                  </button>
+                  <button type="button" class="row-button danger" (click)="deleteInventory(row)" [disabled]="inventorySaving()">
+                    حذف
+                  </button>
+                </td>
+              }
             </tr>
 
             <tr *ngIf="filteredRows().length === 0">
-              <td class="empty-cell" [attr.colspan]="currentPage.columns.length">
+              <td class="empty-cell" [attr.colspan]="currentPage.columns.length + (isInventoryPage() ? 1 : 0)">
                 لا توجد نتائج مطابقة للبحث.
               </td>
             </tr>
