@@ -43,6 +43,7 @@ import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure
 import { EmployeesComponent } from './routes/employees/employees.component';
 import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
+import { ProductsComponent } from './routes/products/products.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
 
 // import { Appshell } from './routes/appshell';
@@ -56,7 +57,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: DashboardComponent },
-      { path: 'products', component: MockResourcePageComponent, data: { screenKey: 'products' } },
+      { path: 'products', component: ProductsComponent },
       { path: 'inventory', component: MockResourcePageComponent, data: { screenKey: 'inventory' } },
       { path: 'orders', component: MockResourcePageComponent, data: { screenKey: 'orders' } },
       { path: 'kitchen', component: MockResourcePageComponent, data: { screenKey: 'kitchen' } },

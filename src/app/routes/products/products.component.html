@@ -1,0 +1,239 @@
+<main class="products-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة قائمة الطعام</p>
+      <h1>المنتجات</h1>
+      <p class="subtitle">إدارة المنتجات وأقسام المطبخ وأحجام كل منتج وأسعاره.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="secondary-button" type="button" (click)="load()" [disabled]="loading()">
+        <span aria-hidden="true">↻</span>
+        تحديث القائمة
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateDialog()" [disabled]="departments().length === 0">
+        <span aria-hidden="true">＋</span>
+        إضافة منتج
+      </button>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="ملخص المنتجات">
+    <article class="summary-card">
+      <span class="summary-icon products-icon" aria-hidden="true">▦</span>
+      <div><span class="summary-label">إجمالي المنتجات</span><strong>{{ products().length }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon sizes-icon" aria-hidden="true">↔</span>
+      <div><span class="summary-label">أحجام وأسعار</span><strong>{{ sizeCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon departments-icon" aria-hidden="true">⌂</span>
+      <div><span class="summary-label">الأقسام المستخدمة</span><strong>{{ departmentCount() }}</strong></div>
+    </article>
+  </section>
+
+  @if (noticeMessage()) {
+    <div class="notice-banner" role="status">
+      <span>{{ noticeMessage() }}</span>
+      <button type="button" aria-label="إغلاق الرسالة" (click)="noticeMessage.set('')">×</button>
+    </div>
+  }
+
+  <section class="catalog-card">
+    <div class="catalog-toolbar">
+      <div class="catalog-title">
+        <h2>كتالوج المنتجات</h2>
+        <p>ابحث باسم المنتج أو الوصف أو قسم المطبخ أو اسم الحجم.</p>
+      </div>
+      <div class="catalog-filters">
+        <label class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+            placeholder="ابحث عن منتج..."
+            aria-label="البحث في المنتجات"
+          />
+        </label>
+        <label class="department-select">
+          <span class="visually-hidden">تصفية حسب قسم المطبخ</span>
+          <select [value]="departmentFilter()" (change)="departmentFilter.set($any($event.target).value)">
+            <option value="all">كل الأقسام</option>
+            @for (department of departments(); track department.id) {
+              <option [value]="department.id">{{ department.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state-message error-state" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else if (loading()) {
+      <div class="state-message" role="status"><span class="spinner" aria-hidden="true"></span> جارٍ تحميل المنتجات...</div>
+    } @else if (products().length === 0) {
+      <div class="state-message empty-state">
+        <span class="empty-icon" aria-hidden="true">▦</span>
+        <strong>لا توجد منتجات بعد</strong>
+        <span>أضف أول منتج لبدء بناء كتالوج قائمة الطعام.</span>
+        <button class="primary-button" type="button" (click)="openCreateDialog()" [disabled]="departments().length === 0">إضافة منتج</button>
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <div class="state-message empty-state">لا توجد منتجات تطابق البحث أو القسم المحدد.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">المنتج</th>
+              <th scope="col">قسم المطبخ</th>
+              <th scope="col">الأحجام والأسعار</th>
+              <th scope="col">الصورة</th>
+              <th scope="col">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id) {
+              <tr>
+                <td class="product-cell">
+                  <div class="product-name">{{ product.name }}</div>
+                  @if (product.description) { <div class="secondary-text">{{ product.description }}</div> }
+                  <span class="product-id">رقم {{ product.id }}</span>
+                </td>
+                <td><span class="department-pill">{{ product.kitchenDepartmentName || 'غير محدد' }}</span></td>
+                <td>
+                  @if (product.sizes.length) {
+                    <div class="size-list">
+                      @for (size of product.sizes; track size.id) {
+                        <span class="size-chip" [title]="size.description || size.sizeName">
+                          <strong>{{ size.sizeName || 'حجم' }}</strong>
+                          <span>{{ formatPrice(size.basePrice) }}</span>
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="missing-size">لا توجد أحجام</span>
+                  }
+                </td>
+                <td><span class="image-status" [class.image-added]="!!product.imageUrl">{{ product.imageUrl ? 'مضافة' : 'بدون صورة' }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-button edit-action" type="button" (click)="openEditDialog(product)" [attr.aria-label]="'تعديل ' + product.name">تعديل</button>
+                    <button class="icon-button delete-action" type="button" (click)="deleteProduct(product)" [disabled]="deletingId() === product.id" [attr.aria-label]="'حذف ' + product.name">
+                      {{ deletingId() === product.id ? 'جارٍ الحذف...' : 'حذف' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>عرض {{ filteredProducts().length }} من {{ products().length }} منتج</span>
+        <span>الأحجام والأسعار محفوظة لكل منتج بشكل مستقل.</span>
+      </footer>
+    }
+  </section>
+
+  @if (dialogOpen()) {
+    <div class="dialog-backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()">
+      <section class="product-dialog" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title" (click)="$event.stopPropagation()">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">بيانات الكتالوج</p>
+            <h2 id="product-dialog-title">{{ form.id ? 'تعديل المنتج' : 'إضافة منتج جديد' }}</h2>
+          </div>
+          <button class="close-button" type="button" (click)="closeDialog()" [disabled]="saving()" aria-label="إغلاق">×</button>
+        </header>
+
+        <form (ngSubmit)="saveProduct()">
+          <div class="dialog-body">
+            <section class="form-section">
+              <h3>معلومات المنتج</h3>
+              <div class="form-grid">
+                <label class="form-field">
+                  <span>اسم المنتج <b>*</b></span>
+                  <input name="productName" [(ngModel)]="form.name" maxlength="255" required placeholder="مثال: قهوة عربية" />
+                </label>
+                <label class="form-field">
+                  <span>قسم المطبخ <b>*</b></span>
+                  <select name="kitchenDepartment" [(ngModel)]="form.kitchenDepartmentId" required>
+                    <option [ngValue]="null" disabled>اختر القسم</option>
+                    @for (department of departments(); track department.id) {
+                      <option [ngValue]="department.id">{{ department.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="form-field full-width">
+                  <span>الوصف</span>
+                  <textarea name="productDescription" [(ngModel)]="form.description" rows="3" placeholder="وصف مختصر للمنتج"></textarea>
+                </label>
+                <label class="form-field full-width">
+                  <span>صورة المنتج <small>(اختياري، حتى 5 ميغابايت)</small></span>
+                  <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onImageSelected($event)" />
+                  @if (selectedImageName()) { <small class="file-note">{{ selectedImageName() }}</small> }
+                </label>
+              </div>
+            </section>
+
+            <section class="form-section sizes-section">
+              <div class="section-title-row">
+                <div>
+                  <h3>أحجام المنتج وأسعاره</h3>
+                  <p>أدخل سعر البيع والتكلفة والكمية لكل حجم.</p>
+                </div>
+                <button class="add-size-button" type="button" (click)="addSize()">＋ إضافة حجم</button>
+              </div>
+
+              @for (size of form.sizes; track size.clientKey; let i = $index) {
+                <article class="size-form-card">
+                  <div class="size-form-heading">
+                    <strong>الحجم {{ i + 1 }}</strong>
+                    <button class="remove-size-button" type="button" (click)="removeSize(i)" [disabled]="form.sizes.length <= 1">إزالة</button>
+                  </div>
+                  <div class="size-fields">
+                    <label class="form-field">
+                      <span>اسم الحجم <b>*</b></span>
+                      <input [name]="'sizeName' + i" [(ngModel)]="size.sizeName" required placeholder="صغير / وسط / كبير" />
+                    </label>
+                    <label class="form-field">
+                      <span>الكمية في الوحدة <b>*</b></span>
+                      <input [name]="'quantity' + i" type="number" [(ngModel)]="size.quantityInUnit" min="1" step="1" required />
+                    </label>
+                    <label class="form-field">
+                      <span>سعر البيع <b>*</b></span>
+                      <input [name]="'basePrice' + i" type="number" [(ngModel)]="size.basePrice" min="0" step="1" required />
+                    </label>
+                    <label class="form-field">
+                      <span>تكلفة البضاعة <b>*</b></span>
+                      <input [name]="'costOfGoods' + i" type="number" [(ngModel)]="size.costOfGoods" min="0" step="1" required />
+                    </label>
+                    <label class="form-field full-width">
+                      <span>وصف الحجم <small>(اختياري)</small></span>
+                      <input [name]="'sizeDescription' + i" [(ngModel)]="size.description" placeholder="مثال: كوب 250 مل" />
+                    </label>
+                  </div>
+                </article>
+              }
+              <p class="relationship-note">لا يمكن حذف حجم سبق استخدامه في طلب أو عرض أو وجبة موظف حفاظًا على السجلات التاريخية.</p>
+            </section>
+
+            @if (formError()) { <div class="form-error" role="alert">{{ formError() }}</div> }
+          </div>
+
+          <footer class="dialog-footer">
+            <button class="secondary-button" type="button" (click)="closeDialog()" [disabled]="saving()">إلغاء</button>
+            <button class="primary-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'جارٍ الحفظ...' : form.id ? 'حفظ التعديلات' : 'إضافة المنتج' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</main>
