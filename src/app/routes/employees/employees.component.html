@@ -84,7 +84,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (employee of filteredEmployees(); track employee.userId ?? employee.userName) {
+            @for (employee of filteredEmployees(); track employee.userId ?? employee.userName ?? $index) {
               <tr>
                 <td>
                   <div class="employee-name">{{ fullName(employee) }}</div>

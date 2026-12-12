@@ -144,17 +144,21 @@ tbody tr:hover { background: #fbfcfe; }
   position: fixed;
   z-index: 1000;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   overflow-y: auto;
   background: rgb(15 23 42 / 52%);
   padding: 24px;
 }
 
 .employee-modal {
+  box-sizing: border-box;
   width: min(100%, 820px);
-  max-height: min(92vh, 940px);
+  max-height: min(calc(100dvh - 48px), 940px);
+  margin: 24px auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid #e4eaf1;
   border-radius: 16px;
   background: #fff;
@@ -212,8 +216,8 @@ tbody tr:hover { background: #fbfcfe; }
   .summary-card strong { font-size: 24px; }
   .search-field { width: auto; }
   .refresh-button { align-self: flex-start; }
-  .modal-backdrop { align-items: start; padding: 12px; }
-  .employee-modal { max-height: calc(100vh - 24px); padding: 18px; }
+  .modal-backdrop { align-items: flex-start; padding: 12px; }
+  .employee-modal { max-height: calc(100dvh - 24px); margin: 0 auto; padding: 18px; }
   .form-grid { grid-template-columns: 1fr; }
   .lookup-warning { align-items: flex-start; flex-direction: column; }
   .modal-actions { flex-direction: column-reverse; align-items: stretch; }

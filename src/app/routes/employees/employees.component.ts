@@ -100,7 +100,7 @@ export class EmployeesComponent {
             this.errorMessage.set(response?.message || 'تعذّر تحميل بيانات الموظفين.');
             return;
           }
-          this.employees.set(response.data);
+          this.employees.set(response.data.map(employee => this.normalizeEmployee(employee)));
         },
         error: error => {
           this.employees.set([]);
@@ -362,6 +362,47 @@ export class EmployeesComponent {
     const roleId = this.form.controls.roleId;
     roleId.setValidators(required ? [Validators.required, Validators.min(1)] : []);
     roleId.updateValueAndValidity();
+  }
+
+  private normalizeEmployee(value: unknown): EmployeeDirectoryItem {
+    const source = value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key.toLowerCase(), item]))
+      : {};
+    const read = (...keys: string[]): unknown => {
+      for (const key of keys) {
+        const item = source[key.toLowerCase()];
+        if (item !== undefined && item !== null) return item;
+      }
+      return null;
+    };
+    const asText = (item: unknown): string | null =>
+      item === null || item === undefined || item === '' ? null : String(item);
+    const asNumber = (item: unknown): number | null => {
+      if (item === null || item === undefined || item === '') return null;
+      const number = Number(item);
+      return Number.isFinite(number) ? number : null;
+    };
+    const activeValue = read('isActive');
+
+    return {
+      userId: asNumber(read('userId', 'employeeId', 'id')),
+      userName: asText(read('userName', 'username')),
+      email: asText(read('email')),
+      isActive: typeof activeValue === 'boolean'
+        ? activeValue
+        : activeValue === null ? null : ['true', '1', 'yes'].includes(String(activeValue).toLowerCase()),
+      roleName: asText(read('roleName')),
+      firstName: asText(read('firstName', 'givenName')),
+      middleName: asText(read('middleName')),
+      lastName: asText(read('lastName', 'familyName')),
+      phoneNumber: asText(read('phoneNumber', 'phone')),
+      phones: asText(read('phones')),
+      salary: asNumber(read('salary')),
+      jobName: asText(read('jobName')),
+      departmentId: asNumber(read('departmentId')),
+      departmentName: asText(read('departmentName')),
+      hireDate: asText(read('hireDate')),
+    };
   }
 
   private isSuccessfulResponse(response: EmployeeApiResponse<unknown> | null | undefined): boolean {
