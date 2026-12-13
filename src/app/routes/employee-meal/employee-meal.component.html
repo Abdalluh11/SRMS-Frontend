@@ -1,23 +1,23 @@
 <main class="meal-page" dir="auto">
   <header class="page-heading">
-    <div><span class="eyebrow">HR · OPERATIONS</span><h1>وجبات الموظفين <small>EMPLOYEE_MEAL</small></h1><p>إدارة الوجبات المسجلة وربطها بالموظفين والأصناف.</p></div>
+    <div><span class="eyebrow">HR · OPERATIONS</span><h1>وجبات الموظفين <small>EMPLOYEE_MEAL</small></h1><p>كل صنف يُسجّل كسطر مستقل، وتُحسب تكلفته من حجم الصنف.</p></div>
     <button class="primary" type="button" (click)="openCreate()">＋ تسجيل وجبة</button>
   </header>
 
   <section class="toolbar card">
     <label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="ابحث بالموظف أو الصنف أو التاريخ" [value]="search()" (input)="search.set($any($event.target).value)" /></label>
-    <div class="count"><strong>{{ filteredMeals().length }}</strong><span>سجل وجبة</span></div>
+    <div class="count"><strong>{{ filteredMeals().length }}</strong><span>صنف مسجل</span></div>
   </section>
 
   <p class="alert" role="alert" *ngIf="error()">{{ error() }} <button type="button" (click)="load()">إعادة المحاولة</button></p>
   <section class="table-card card">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>الموظف</th><th>الصنف / الحجم</th><th>الكمية</th><th>التكلفة</th><th>تاريخ الوجبة</th><th>الإجراءات</th></tr></thead>
+        <thead><tr><th>الموظف</th><th>الصنف / الحجم</th><th>الكمية</th><th>التكلفة المحسوبة</th><th>تاريخ الوجبة</th><th>الإجراءات</th></tr></thead>
         <tbody>
           <tr *ngIf="loading()"><td colspan="6" class="empty">جارٍ تحميل سجلات الوجبات…</td></tr>
-          <tr *ngFor="let meal of filteredMeals()"><td><strong>{{ meal.employeeName || ('#' + meal.employeeId) }}</strong><small>رقم الموظف: {{ meal.employeeId }}</small></td><td>{{ meal.productName || ('#' + meal.productSizeId) }}</td><td>{{ meal.quantity ?? '—' }}</td><td>{{ meal.costValue ?? 0 | number:'1.0-2' }}</td><td>{{ meal.dateMeal | date:'mediumDate' }}</td><td class="actions"><button type="button" class="text-button" (click)="openEdit(meal)">تعديل</button><button type="button" class="text-button danger" [disabled]="deletingId() === meal.id" (click)="delete(meal)">{{ deletingId() === meal.id ? 'جارٍ الحذف…' : 'حذف' }}</button></td></tr>
-          <tr *ngIf="!loading() && !error() && filteredMeals().length === 0"><td colspan="6" class="empty">لا توجد سجلات وجبات لعرضها.</td></tr>
+          <tr *ngFor="let meal of filteredMeals()"><td><strong>{{ meal.employeeName || ('#' + meal.employeeId) }}</strong><small>رقم الموظف: {{ meal.employeeId }}</small></td><td>{{ meal.productName || ('#' + meal.productSizeId) }}</td><td>{{ meal.quantity ?? '—' }}</td><td>{{ meal.costValue ?? 0 | number:'1.0-2' }}</td><td>{{ meal.dateMeal | date:'mediumDate' }}</td><td class="actions"><button type="button" class="text-button" (click)="openEdit(meal)">تعديل</button><button type="button" class="text-button danger" [disabled]="deletingId() === meal.id" (click)="delete(meal)">{{ deletingId() === meal.id ? 'جارٍ الحذف…' : 'حذف الصنف' }}</button></td></tr>
+          <tr *ngIf="!loading() && !error() && filteredMeals().length === 0"><td colspan="6" class="empty">لا توجد أصناف مسجلة لعرضها.</td></tr>
         </tbody>
       </table>
     </div>
@@ -25,14 +25,22 @@
 
   <div class="overlay" *ngIf="formOpen()" (click)="closeForm()">
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
-      <header class="dialog-heading"><div><span class="eyebrow">EMPLOYEE_MEAL</span><h2 id="form-title">{{ editingId() ? 'تعديل سجل الوجبة' : 'تسجيل وجبة جديدة' }}</h2></div><button type="button" class="close" aria-label="إغلاق" (click)="closeForm()">×</button></header>
+      <header class="dialog-heading"><div><span class="eyebrow">EMPLOYEE_MEAL</span><h2 id="form-title">{{ editingId() ? 'تعديل صنف الوجبة' : 'تسجيل وجبة متعددة الأصناف' }}</h2><p>ستُحفظ كل إضافة كسطر مستقل في EmployeeMeal.</p></div><button type="button" class="close" aria-label="إغلاق" (click)="closeForm()">×</button></header>
       <form [formGroup]="form" (ngSubmit)="save()">
         <label>الموظف <select formControlName="employeeId"><option [ngValue]="null">اختر الموظف</option><option *ngFor="let employee of employees()" [ngValue]="employee.id">{{ employee.name }}</option></select><small class="field-error" *ngIf="form.controls.employeeId.touched && form.controls.employeeId.invalid">يرجى اختيار موظف.</small></label>
-        <label>الصنف / الحجم <select formControlName="productSizeId"><option [ngValue]="null">اختر الصنف</option><option *ngFor="let size of productSizes()" [ngValue]="size.id">{{ size.name }}</option></select><small class="field-error" *ngIf="form.controls.productSizeId.touched && form.controls.productSizeId.invalid">يرجى اختيار صنف.</small></label>
-        <div class="form-row"><label>الكمية<input type="number" min="1" step="1" formControlName="quantity" /><small class="field-error" *ngIf="form.controls.quantity.touched && form.controls.quantity.invalid">الكمية يجب أن تكون واحدًا على الأقل.</small></label><label>التكلفة<input type="number" min="0" step="0.01" formControlName="costValue" /></label></div>
         <label>تاريخ الوجبة<input type="date" formControlName="dateMeal" /><small class="field-error" *ngIf="form.controls.dateMeal.touched && form.controls.dateMeal.invalid">يرجى تحديد التاريخ.</small></label>
+        <div class="items-heading"><strong>الأصناف والكميات</strong><button *ngIf="!editingId()" type="button" class="add-item" (click)="addItem()">＋ إضافة صنف آخر</button></div>
+        <div formArrayName="items" class="item-list">
+          <div class="item-row" *ngFor="let item of itemRows.controls; let i = index" [formGroupName]="i">
+            <span class="line-number">{{ i + 1 }}</span>
+            <label class="item-product">الصنف / الحجم<select formControlName="productSizeId"><option [ngValue]="null">اختر حجم الصنف</option><option *ngFor="let size of productSizes()" [ngValue]="size.id">{{ size.name }} · تكلفة الوحدة {{ size.costOfGoods ?? 0 | number:'1.0-2' }}</option></select><small class="field-error" *ngIf="item.get('productSizeId')?.touched && item.get('productSizeId')?.invalid">اختر حجم الصنف.</small></label>
+            <label class="item-quantity">الكمية<input type="number" min="1" step="1" formControlName="quantity" /><small class="field-error" *ngIf="item.get('quantity')?.touched && item.get('quantity')?.invalid">الكمية مطلوبة.</small></label>
+            <button *ngIf="!editingId() && itemRows.length > 1" type="button" class="remove-item" aria-label="إزالة الصنف" (click)="removeItem(i)">×</button>
+          </div>
+        </div>
+        <section class="cost-summary"><span>الإجمالي التقديري للأصناف</span><strong>{{ itemTotal | number:'1.0-2' }}</strong><small>التكلفة النهائية تُحسب وتُسجل في الخادم من CostOfGoods × الكمية.</small></section>
         <p class="alert" *ngIf="formError()" role="alert">{{ formError() }}</p>
-        <footer class="dialog-actions"><button type="button" class="secondary" (click)="closeForm()">إلغاء</button><button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ…' : (editingId() ? 'حفظ التعديلات' : 'حفظ الوجبة') }}</button></footer>
+        <footer class="dialog-actions"><button type="button" class="secondary" (click)="closeForm()">إلغاء</button><button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ…' : (editingId() ? 'حفظ التعديلات' : 'حفظ أصناف الوجبة') }}</button></footer>
       </form>
     </section>
   </div>
