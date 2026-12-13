@@ -1,0 +1,217 @@
+<main class="kitchens-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة التشغيل</p>
+      <h1>إدارة المطابخ</h1>
+      <p class="subtitle">إدارة حسابات المطابخ وربط كل مطبخ بمدير إنتاج ومخزنه الفرعي.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="secondary-button" type="button" (click)="load()" [disabled]="loading()">
+        <span aria-hidden="true">↻</span>
+        تحديث القائمة
+      </button>
+      <button
+        class="primary-button"
+        type="button"
+        (click)="openCreateDialog()"
+        [disabled]="loading() || managers().length === 0 || kitchenRoleId() === null"
+      >
+        <span aria-hidden="true">＋</span>
+        إضافة مطبخ
+      </button>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="ملخص المطابخ">
+    <article class="summary-card">
+      <span class="summary-icon kitchens-icon" aria-hidden="true">⌂</span>
+      <div><span class="summary-label">إجمالي المطابخ</span><strong>{{ kitchens().length }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon active-icon" aria-hidden="true">✓</span>
+      <div><span class="summary-label">مطابخ نشطة</span><strong>{{ activeCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon inactive-icon" aria-hidden="true">Ⅱ</span>
+      <div><span class="summary-label">غير نشطة</span><strong>{{ inactiveCount() }}</strong></div>
+    </article>
+  </section>
+
+  @if (noticeMessage()) {
+    <div class="notice-banner" role="status">
+      <span>{{ noticeMessage() }}</span>
+      <button type="button" aria-label="إغلاق الرسالة" (click)="noticeMessage.set('')">×</button>
+    </div>
+  }
+
+  <section class="catalog-card">
+    <div class="catalog-toolbar">
+      <div class="catalog-title">
+        <h2>المطابخ المسجلة</h2>
+        <p>ابحث باسم المطبخ أو المدير أو المخزن المرتبط.</p>
+      </div>
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="ابحث في المطابخ..."
+          aria-label="البحث في المطابخ"
+        />
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state-message error-state" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else if (loading()) {
+      <div class="state-message" role="status"><span class="spinner" aria-hidden="true"></span> جارٍ تحميل المطابخ...</div>
+    } @else if (kitchens().length === 0) {
+      <div class="state-message empty-state">
+        <span class="empty-icon" aria-hidden="true">⌂</span>
+        <strong>لا توجد مطابخ بعد</strong>
+        <span>أضف مطبخًا لربطه بمدير إنتاج ومخزن فرعي.</span>
+        <button class="primary-button" type="button" (click)="openCreateDialog()" [disabled]="managers().length === 0 || kitchenRoleId() === null">إضافة مطبخ</button>
+      </div>
+    } @else if (filteredKitchens().length === 0) {
+      <div class="state-message empty-state">لا توجد مطابخ تطابق البحث.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">المطبخ / الحساب</th>
+              <th scope="col">مدير الإنتاج</th>
+              <th scope="col">المخزن الفرعي</th>
+              <th scope="col">الحالة</th>
+              <th scope="col">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (kitchen of filteredKitchens(); track kitchen.id) {
+              <tr>
+                <td class="kitchen-cell">
+                  <div class="kitchen-name">{{ kitchen.name }}</div>
+                  <div class="secondary-text">{{ kitchen.email }}</div>
+                  @if (kitchen.description) { <div class="description-text">{{ kitchen.description }}</div> }
+                  <span class="record-id">رقم {{ kitchen.id }}</span>
+                </td>
+                <td><span class="manager-pill">{{ managerLabel(kitchen) }}</span></td>
+                <td>
+                  @if (kitchen.subInventoryName) {
+                    <span class="inventory-name">{{ kitchen.subInventoryName }}</span>
+                    <span class="secondary-text">رقم {{ kitchen.subInventoryId }}</span>
+                  } @else {
+                    <span class="missing-value">غير متوفر</span>
+                  }
+                </td>
+                <td>
+                  <span class="status-pill" [class.status-active]="kitchen.isActive" [class.status-inactive]="!kitchen.isActive">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {{ formatDateStatus(kitchen.isActive) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-button edit-action" type="button" (click)="openEditDialog(kitchen)" [attr.aria-label]="'تعديل ' + kitchen.name">تعديل</button>
+                    <button class="icon-button delete-action" type="button" (click)="deleteKitchen(kitchen)" [disabled]="deletingId() === kitchen.id" [attr.aria-label]="'حذف ' + kitchen.name">
+                      {{ deletingId() === kitchen.id ? 'جارٍ الحذف...' : 'حذف' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>عرض {{ filteredKitchens().length }} من {{ kitchens().length }} مطبخ</span>
+        <span>حالة Active مرتبطة بحساب دخول المطبخ.</span>
+      </footer>
+    }
+  </section>
+
+  @if (dialogOpen()) {
+    <div class="dialog-backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()">
+      <section class="kitchen-dialog" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" (click)="$event.stopPropagation()">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">بيانات المطبخ</p>
+            <h2 id="kitchen-dialog-title">{{ form.id !== null ? 'تعديل المطبخ' : 'إضافة مطبخ جديد' }}</h2>
+          </div>
+          <button class="close-button" type="button" (click)="closeDialog()" [disabled]="saving()" aria-label="إغلاق">×</button>
+        </header>
+
+        <form (ngSubmit)="saveKitchen()">
+          <div class="dialog-body">
+            <section class="form-section">
+              <h3>الحساب والارتباطات</h3>
+              <p class="section-note">يُستخدم اسم الحساب كاسم للمطبخ. عند الإضافة ينشئ النظام حساب المطبخ ومخزنه الفرعي المرتبط تلقائيًا.</p>
+              <div class="form-grid">
+                <label class="form-field">
+                  <span>اسم الحساب / المطبخ <b>*</b></span>
+                  <input name="kitchenName" [(ngModel)]="form.name" maxlength="100" required autocomplete="username" placeholder="مثال: kitchen-main" />
+                </label>
+                <label class="form-field">
+                  <span>البريد الإلكتروني <b>*</b></span>
+                  <input name="kitchenEmail" type="email" [(ngModel)]="form.email" maxlength="256" required autocomplete="email" placeholder="kitchen@example.com" />
+                </label>
+                <label class="form-field">
+                  <span>مدير الإنتاج <b>*</b></span>
+                  <select name="managerId" [(ngModel)]="form.managerId" required>
+                    <option [ngValue]="null" disabled>اختر مدير الإنتاج</option>
+                    @for (manager of managers(); track manager.id) {
+                      <option [ngValue]="manager.id">{{ manager.name }}{{ manager.isActive ? '' : ' — غير نشط' }}</option>
+                    }
+                  </select>
+                </label>
+
+                @if (form.id === null) {
+                  <label class="form-field">
+                    <span>كلمة المرور <b>*</b></span>
+                    <input name="kitchenPassword" type="password" [(ngModel)]="form.password" minlength="6" maxlength="100" required autocomplete="new-password" />
+                  </label>
+                  <label class="form-field">
+                    <span>تأكيد كلمة المرور <b>*</b></span>
+                    <input name="confirmPassword" type="password" [(ngModel)]="form.confirmPassword" minlength="6" maxlength="100" required autocomplete="new-password" />
+                  </label>
+                }
+
+                <label class="form-field full-width">
+                  <span>الوصف <small>(اختياري)</small></span>
+                  <textarea name="kitchenDescription" [(ngModel)]="form.description" maxlength="2000" rows="3" placeholder="وصف أو ملاحظات للمطبخ"></textarea>
+                </label>
+              </div>
+            </section>
+
+            @if (form.id !== null) {
+              <section class="active-section">
+                <div>
+                  <strong>Active</strong>
+                  <p>إيقاف الحساب يمنع استخدامه دون حذف بيانات المطبخ.</p>
+                </div>
+                <label class="switch" [attr.aria-label]="form.isActive ? 'إيقاف حساب المطبخ' : 'تفعيل حساب المطبخ'">
+                  <input name="isActive" type="checkbox" [(ngModel)]="form.isActive" />
+                  <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                  <span class="switch-state">{{ form.isActive ? 'مفعّل' : 'متوقف' }}</span>
+                </label>
+              </section>
+            }
+
+            @if (formError()) { <div class="form-error" role="alert">{{ formError() }}</div> }
+          </div>
+
+          <footer class="dialog-footer">
+            <button class="secondary-button" type="button" (click)="closeDialog()" [disabled]="saving()">إلغاء</button>
+            <button class="primary-button" type="submit" [disabled]="saving() || managers().length === 0">
+              {{ saving() ? 'جارٍ الحفظ...' : form.id !== null ? 'حفظ التعديلات' : 'إضافة المطبخ' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</main>
