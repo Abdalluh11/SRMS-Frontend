@@ -3,5 +3,3 @@ dist/
 .angular/ 
 .cache/ 
 coverage/ 
-src/environments/environment.ts 
-src/environments/environment.prod.ts 

@@ -55,7 +55,7 @@ export interface CreateOrderRequest {
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
-  private apiUrl = 'http://localhost:5172/orders';
+  private apiUrl = '/orders';
   private orders = new BehaviorSubject<Order[]>([]);
   orders$ = this.orders.asObservable();
   private currentOrder = new BehaviorSubject<Order | null>(null);

@@ -35,15 +35,7 @@ yarn start
 
 ## إعداد ملفات البيئة
 
-يستورد التطبيق `@env/environment` ويتوقع Angular وجود `src/environments/environment.ts` و`src/environments/environment.prod.ts`. هذه الملفات غير موجودة في المستودع، وهي مستثناة في `.gitignore`؛ أنشئها محليًا واضبط `baseUrl` على عنوان API المناسب. لا تضع أسرارًا أو كلمات مرور فيها.
-
-مثال محلي مبسط لـ`environment.ts`:
-
-```typescript
-export const environment = {
-  baseUrl: 'http://localhost:5172',
-};
-```
+يستورد التطبيق `@env/environment` ويحتوي المستودع على ملفي `src/environments/environment.ts` و`src/environments/environment.prod.ts` حتى يعمل البناء من نسخة نظيفة. يستخدم التطوير عنوان API المحلي `http://localhost:5172`، بينما يستخدم الإنتاج مسارًا نسبيًا من نفس النطاق. لا تضع أسرارًا أو كلمات مرور في ملفات البيئة.
 
 ## حالة التطوير
 
