@@ -44,6 +44,7 @@ import { EmployeeMealComponent } from './routes/employee-meal/employee-meal.comp
 import { CustomersComponent } from './routes/customers/customers.component';
 import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
+import { MenuOrderComponent } from './routes/menu-order/menu-order.component';
 
 import { ProductsComponent } from './routes/products/products.component';
 
@@ -70,6 +71,7 @@ export const routes: Routes = [
       { path: 'inventory', component: MockResourcePageComponent, data: { screenKey: 'inventory' } },
       { path: 'suppliers', component: SuppliersComponent },
       { path: 'orders', component: MockResourcePageComponent, data: { screenKey: 'orders' } },
+      { path: 'menu-order', component: MenuOrderComponent },
       { path: 'kitchen', component: KitchensComponent },
       {
         path: 'kitchen-departments',

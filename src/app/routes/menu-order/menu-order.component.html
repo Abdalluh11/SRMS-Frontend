@@ -1,0 +1,162 @@
+<main class="menu-order-page" dir="rtl">
+  <header class="page-header">
+    <div class="heading-copy">
+      <p class="eyebrow">إدارة المطعم</p>
+      <h1>إنشاء الطلب والدفع</h1>
+      <p class="description">تتغير طرق الدفع تلقائيًا حسب مصدر الطلب ونقطة البيع المرتبطة بالمستخدم.</p>
+    </div>
+    <button type="button" class="refresh-button" (click)="loadPaymentOptions()" [disabled]="loading()">
+      تحديث الخيارات
+    </button>
+  </header>
+
+  <section class="payment-section" aria-labelledby="payment-methods-heading">
+    <div class="context-row">
+      <label class="source-field">
+        <span>مصدر الطلب</span>
+        <select [value]="source()" (change)="changeSource($any($event.target).value)">
+          <option value="cashier">من شاشة الكاشير</option>
+          <option value="session">من الجلسات</option>
+          <option value="online">من الإنترنت</option>
+        </select>
+      </label>
+      <span class="source-badge">{{ sourceLabel() }}</span>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <h2 id="payment-methods-heading">طرق الدفع المتاحة</h2>
+        <p>تُحمّل البنوك ونقاط البيع من بيانات النظام؛ ولا تُعرض بيانات الحساب البنكي السرية.</p>
+      </div>
+      <span class="count-badge">{{ paymentOptions().length }} خيار</span>
+    </div>
+
+    @if (loading()) {
+      <div class="state-panel" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>جارٍ تحميل خيارات الدفع...</span>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-panel error-panel" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="loadPaymentOptions()">إعادة المحاولة</button>
+      </div>
+    } @else {
+      @if (cashierPosMissing()) {
+        <div class="notice-panel" role="status">
+          لم تُعثر على نقطة بيع نشطة مرتبطة بحساب الكاشير الحالي. تحقّق من تعيينه في جدول نقاط البيع.
+        </div>
+      }
+
+      @if (paymentOptions().length === 0) {
+        <div class="state-panel empty-panel" role="status">
+          لا توجد خيارات دفع مهيأة لهذا المصدر حتى الآن.
+        </div>
+      } @else {
+        <div class="payment-grid" role="group" aria-label="اختيار طريقة الدفع">
+          @for (option of paymentOptions(); track option.id) {
+            <button
+              type="button"
+              class="payment-card"
+              [class.selected]="selectedPaymentOptionId() === option.id"
+              [attr.aria-pressed]="selectedPaymentOptionId() === option.id"
+              (click)="selectPaymentOption(option)"
+            >
+              <span class="method-icon" aria-hidden="true">
+                {{ option.kind === 'bank' ? '▣' : option.kind === 'pos' ? '⌂' : '⇢' }}
+              </span>
+              <span class="method-copy">
+                <span class="method-name">{{ option.name }}</span>
+                <span class="method-kind">{{ optionKindLabel(option.kind) }}</span>
+                @if (option.isDefault) {
+                  <span class="default-label">نقطة البيع الافتراضية</span>
+                }
+              </span>
+              <span class="selection-mark" aria-hidden="true">
+                {{ selectedPaymentOptionId() === option.id ? '✓' : '' }}
+              </span>
+            </button>
+          }
+        </div>
+      }
+
+      <div class="amount-panel">
+        <label class="amount-field">
+          <span>إجمالي الطلب</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            [value]="totalAmount() ?? ''"
+            (input)="setTotalAmount($any($event.target).value)"
+            placeholder="أدخل إجمالي الطلب"
+          />
+        </label>
+        <small>إذا استُدعيت الشاشة من تدفق الطلب، يمكن تمرير الإجمالي في الرابط عبر totalAmount.</small>
+      </div>
+
+      <label class="split-toggle">
+        <input
+          type="checkbox"
+          [checked]="splitMode()"
+          [disabled]="!canSplit()"
+          (change)="setSplitMode($any($event.target).checked)"
+        />
+        <span>تقسيم المبلغ بين البنك ونقطة البيع أو الدفع عند التوصيل</span>
+      </label>
+
+      @if (!canSplit() && paymentOptions().length > 0) {
+        <p class="split-unavailable">يلزم وجود خيار بنكي وخيار آخر على الأقل لاستخدام الدفع المجزأ.</p>
+      }
+
+      @if (splitMode()) {
+        <div class="split-panel">
+          <div class="split-field-grid">
+            <label>
+              <span>الجزء المدفوع عبر البنك</span>
+              <select [value]="bankSplitOptionId() ?? ''" (change)="bankSplitOptionId.set($any($event.target).value)">
+                @for (option of bankOptions(); track option.id) {
+                  <option [value]="option.id">{{ option.name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>الجزء المتبقي عبر</span>
+              <select [value]="otherSplitOptionId() ?? ''" (change)="otherSplitOptionId.set($any($event.target).value)">
+                @for (option of otherOptions(); track option.id) {
+                  <option [value]="option.id">{{ option.name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>مبلغ البنك</span>
+              <input
+                type="number"
+                min="0"
+                [max]="totalAmount() ?? 0"
+                step="0.01"
+                inputmode="decimal"
+                [value]="bankSplitAmount()"
+                (input)="setBankSplitAmount($any($event.target).value)"
+              />
+            </label>
+            <label>
+              <span>المبلغ المتبقي</span>
+              <input type="number" [value]="otherSplitAmount()" readonly />
+            </label>
+          </div>
+          @if (!splitIsValid()) {
+            <p class="split-hint" role="status">أدخل إجماليًا أكبر من صفر، واجعل مبلغ البنك أقل من الإجمالي حتى يبقى مبلغ للطريقة الثانية.</p>
+          } @else {
+            <p class="split-summary" role="status">
+              {{ bankSplitAmount() | number:'1.0-2' }} عبر البنك، و{{ otherSplitAmount() | number:'1.0-2' }} عبر الطريقة الثانية.
+            </p>
+          }
+        </div>
+      } @else if (selectedPaymentOption()) {
+        <p class="selection-note" role="status">طريقة الدفع المختارة: {{ selectedPaymentOption()?.name }}</p>
+      }
+    }
+  </section>
+</main>
