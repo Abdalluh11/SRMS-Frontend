@@ -50,6 +50,7 @@ import { ProductsComponent } from './routes/products/products.component';
 import { SuppliersComponent } from './routes/suppliers/suppliers.component';
 
 import { KitchensComponent } from './routes/kitchens/kitchens.component';
+import { KitchenDepartmentsComponent } from './routes/kitchen-departments/kitchen-departments.component';
 
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
 import { SessionManagementComponent } from './routes/sessions/session-management.component';
@@ -72,8 +73,7 @@ export const routes: Routes = [
       { path: 'kitchen', component: KitchensComponent },
       {
         path: 'kitchen-departments',
-        component: MockResourcePageComponent,
-        data: { screenKey: 'kitchen-departments' },
+        component: KitchenDepartmentsComponent,
       },
       // { path: 'unitofmeasure', component: UnitOfMeasureComponent },
       // { path:'CreateOrder', component: CreateOrderComponent},
