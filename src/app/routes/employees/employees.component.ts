@@ -304,7 +304,7 @@ export class EmployeesComponent {
   deleteEmployee(employee: EmployeeDirectoryItem): void {
     if (!employee.userId || this.deletingId() !== null) return;
     const confirmed = window.confirm(
-      `سيتم تعطيل حساب دخول ${this.fullName(employee)} وأرشفة سجل الموظف مع الإبقاء على البيانات التاريخية. هل تريد المتابعة؟`
+      `سيتم حذف ${this.fullName(employee)} منطقيًا مع الاحتفاظ بالبيانات والسجلات التاريخية. يشترط أن يكون رصيد حسابه المحاسبي صفرًا. هل تريد المتابعة؟`
     );
     if (!confirmed) return;
 

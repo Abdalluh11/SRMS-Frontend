@@ -112,7 +112,7 @@
                       تعديل
                     </button>
                     <button class="danger-button" type="button" (click)="deleteEmployee(employee)" [disabled]="!employee.userId || deletingId() === employee.userId">
-                      {{ deletingId() === employee.userId ? 'جارٍ الإيقاف...' : 'إيقاف' }}
+                      {{ deletingId() === employee.userId ? 'جارٍ الحذف...' : 'حذف' }}
                     </button>
                   </div>
                 </td>
