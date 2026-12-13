@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -64,12 +64,12 @@ export class KitchenDepartmentManagementService {
   private readonly http = inject(HttpClient);
   private readonly basePath = '/KitchenDepartment/management';
 
-  getDepartments(): Observable<ApiEnvelope<KitchenDepartmentRecord[]>> {
-    return this.http.get<ApiEnvelope<KitchenDepartmentRecord[]>>(this.basePath);
+  getDepartments(branchId?: number | null): Observable<ApiEnvelope<KitchenDepartmentRecord[]>> {
+    return this.http.get<ApiEnvelope<KitchenDepartmentRecord[]>>(this.basePath, { params: this.branchParams(branchId) });
   }
 
-  getOptions(): Observable<ApiEnvelope<KitchenDepartmentOptions | KitchenDepartmentOptions[]>> {
-    return this.http.get<ApiEnvelope<KitchenDepartmentOptions | KitchenDepartmentOptions[]>>(`${this.basePath}/options`);
+  getOptions(branchId?: number | null): Observable<ApiEnvelope<KitchenDepartmentOptions | KitchenDepartmentOptions[]>> {
+    return this.http.get<ApiEnvelope<KitchenDepartmentOptions | KitchenDepartmentOptions[]>>(`${this.basePath}/options`, { params: this.branchParams(branchId) });
   }
 
   createDepartment(payload: KitchenDepartmentCreatePayload): Observable<ApiEnvelope<string>> {
@@ -82,5 +82,9 @@ export class KitchenDepartmentManagementService {
 
   deleteDepartment(id: number): Observable<ApiEnvelope<string>> {
     return this.http.delete<ApiEnvelope<string>>(`${this.basePath}/${id}`);
+  }
+
+  private branchParams(branchId?: number | null): HttpParams {
+    return branchId == null ? new HttpParams() : new HttpParams().set('branchId', branchId);
   }
 }

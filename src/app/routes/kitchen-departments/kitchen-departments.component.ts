@@ -12,6 +12,7 @@ import {
   KitchenDepartmentUpdatePayload,
   KitchenOption,
 } from './kitchen-department-management.service';
+import { BranchContextService } from '../orders/branch-context.service';
 
 interface DepartmentForm {
   id: number | null;
@@ -33,6 +34,8 @@ interface DepartmentForm {
 })
 export class KitchenDepartmentsComponent {
   private readonly service = inject(KitchenDepartmentManagementService);
+  private readonly branchContext = inject(BranchContextService);
+  readonly branchId = this.branchContext.branchId;
 
   readonly departments = signal<KitchenDepartmentRecord[]>([]);
   readonly kitchens = signal<KitchenOption[]>([]);
@@ -78,7 +81,7 @@ export class KitchenDepartmentsComponent {
   load(): void {
     this.loading.set(true);
     this.errorMessage.set('');
-    forkJoin({ departments: this.service.getDepartments(), options: this.service.getOptions() })
+    forkJoin({ departments: this.service.getDepartments(this.branchId()), options: this.service.getOptions(this.branchId()) })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: ({ departments, options }) => {

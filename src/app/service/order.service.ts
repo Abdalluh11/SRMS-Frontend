@@ -1,8 +1,8 @@
-
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { OrderContext } from '../routes/orders/order-context.models';
 
 export interface Order {
   id?: number;
@@ -10,26 +10,20 @@ export interface Order {
   orderDate: Date;
   orderType: 'DineIn' | 'Takeaway' | 'Delivery' | 'Party';
   orderStatus: 'Pending' | 'Confirmed' | 'Preparing' | 'Ready' | 'Served' | 'Completed' | 'Cancelled';
-
   userId: string;
   customerName?: string;
   customerPhone?: string;
   customerAddress?: string;
-
   tableNumber?: string;
   partyId?: number;
-
   items: OrderItem[];
-
   subtotal: number;
   taxAmount: number;
   deliveryFee: number;
   discountAmount: number;
   totalAmount: number;
-
   paymentMethodId?: number;
   paymentStatus: 'Pending' | 'Paid' | 'Refunded';
-
   notes?: string;
   createdDate: Date;
 }
@@ -59,15 +53,11 @@ export interface CreateOrderRequest {
   paymentMethodId?: number;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class OrderService {
   private apiUrl = 'http://localhost:5172/orders';
-
   private orders = new BehaviorSubject<Order[]>([]);
   orders$ = this.orders.asObservable();
-
   private currentOrder = new BehaviorSubject<Order | null>(null);
   currentOrder$ = this.currentOrder.asObservable();
 
@@ -75,19 +65,24 @@ export class OrderService {
     this.loadOrders();
   }
 
-
   loadOrders(): void {
-    this.http.get<Order[]>(this.apiUrl).subscribe({
-      next: (orders) => this.orders.next(orders),
-      error: (err) => console.error('Error loading orders:', err)
+    this.getOrders().subscribe({
+      next: orders => this.orders.next(orders),
+      error: err => console.error('Error loading orders:', err),
     });
   }
 
+  getOrders(context?: Partial<OrderContext>): Observable<Order[]> {
+    let params = new HttpParams();
+    if (context?.branchId !== undefined && context.branchId !== null) params = params.set('branchId', context.branchId);
+    if (context?.source) params = params.set('source', context.source);
+    if (context?.userId) params = params.set('userId', context.userId);
+    return this.http.get<Order[]>(this.apiUrl, { params });
+  }
 
   getOrdersByUser(userId: string): Observable<Order[]> {
     return this.http.get<Order[]>(`${this.apiUrl}/user/${userId}`);
   }
-
 
   getOrderById(id: number): Observable<Order> {
     return this.http.get<Order>(`${this.apiUrl}/${id}`);
@@ -97,16 +92,11 @@ export class OrderService {
     return this.http.get<Order>(`${this.apiUrl}/number/${orderNumber}`);
   }
 
-
   createOrder(request: CreateOrderRequest): Observable<Order> {
     return this.http.post<Order>(this.apiUrl, request).pipe(
-      tap(order => {
-        const currentOrders = this.orders.getValue();
-        this.orders.next([order, ...currentOrders]);
-      })
+      tap(order => this.orders.next([order, ...this.orders.getValue()]))
     );
   }
-
 
   updateOrderStatus(id: number, status: string): Observable<Order> {
     return this.http.patch<Order>(`${this.apiUrl}/${id}/status`, { status }).pipe(
@@ -122,10 +112,7 @@ export class OrderService {
 
   deleteOrder(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
-      tap(() => {
-        const currentOrders = this.orders.getValue().filter(o => o.id !== id);
-        this.orders.next(currentOrders);
-      })
+      tap(() => this.orders.next(this.orders.getValue().filter(order => order.id !== id)))
     );
   }
 
@@ -138,15 +125,13 @@ export class OrderService {
     return `ORD-${year}${month}${day}-${random}`;
   }
 
-
   setCurrentOrder(order: Order | null): void {
     this.currentOrder.next(order);
   }
 
-
   private updateOrderInList(updatedOrder: Order): void {
     const currentOrders = this.orders.getValue();
-    const index = currentOrders.findIndex(o => o.id === updatedOrder.id);
+    const index = currentOrders.findIndex(order => order.id === updatedOrder.id);
     if (index > -1) {
       currentOrders[index] = updatedOrder;
       this.orders.next([...currentOrders]);

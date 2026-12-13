@@ -4,6 +4,7 @@
       <p class="eyebrow">إدارة التشغيل</p>
       <h1>أقسام المطابخ</h1>
       <p class="subtitle">كل قسم مرتبط بمطبخ ومخزن فرعي وحساب دخول مستقل، مع عرض منتجاته.</p>
+      <p class="subtitle">نطاق الفرع: <strong>{{ branchId() ?? 'غير محدد' }}</strong></p>
     </div>
     <div class="actions">
       <button class="secondary" type="button" (click)="load()" [disabled]="loading()">↻ تحديث</button>

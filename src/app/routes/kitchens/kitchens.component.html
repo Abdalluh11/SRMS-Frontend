@@ -4,6 +4,7 @@
       <p class="eyebrow">إدارة التشغيل</p>
       <h1>إدارة المطابخ</h1>
       <p class="subtitle">إدارة حسابات المطابخ وربط كل مطبخ بمدير إنتاج ومخزنه الفرعي.</p>
+      <p class="subtitle">نطاق الفرع: <strong>{{ branchId() ?? 'غير محدد' }}</strong></p>
     </div>
     <div class="heading-actions">
       <button class="secondary-button" type="button" (click)="load()" [disabled]="loading()">
