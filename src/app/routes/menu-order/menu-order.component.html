@@ -1,162 +1,252 @@
 <main class="menu-order-page" dir="rtl">
   <header class="page-header">
-    <div class="heading-copy">
+    <div>
       <p class="eyebrow">إدارة المطعم</p>
-      <h1>إنشاء الطلب والدفع</h1>
-      <p class="description">تتغير طرق الدفع تلقائيًا حسب مصدر الطلب ونقطة البيع المرتبطة بالمستخدم.</p>
+      <h1>إنشاء الطلب</h1>
+      <p class="description">اختر المنتجات والمقاسات، راجع الفاتورة، ثم حدّد طريقة الدفع المناسبة لمصدر الطلب.</p>
     </div>
-    <button type="button" class="refresh-button" (click)="loadPaymentOptions()" [disabled]="loading()">
-      تحديث الخيارات
+    <button type="button" class="refresh-button" (click)="loadPaymentOptions()" [disabled]="paymentLoading()">
+      تحديث خيارات الدفع
     </button>
   </header>
 
-  <section class="payment-section" aria-labelledby="payment-methods-heading">
-    <div class="context-row">
-      <label class="source-field">
-        <span>مصدر الطلب</span>
-        <select [value]="source()" (change)="changeSource($any($event.target).value)">
-          <option value="cashier">من شاشة الكاشير</option>
-          <option value="session">من الجلسات</option>
-          <option value="online">من الإنترنت</option>
-        </select>
-      </label>
-      <span class="source-badge">{{ sourceLabel() }}</span>
-    </div>
+  <div class="order-layout">
+    <section class="menu-panel" aria-label="قائمة المنتجات">
+      <div class="department-container" aria-label="أقسام القائمة">
+        @for (department of KitchenDepartment$ | async; track department.id) {
+          <button
+            type="button"
+            class="department-button"
+            [class.active]="selectedDepartmentId === department.id"
+            (click)="onDepartmentChange(department.id)"
+          >
+            {{ department.name }}
+          </button>
+        } @empty {
+          <span class="empty-label">لا توجد أقسام قائمة متاحة.</span>
+        }
+      </div>
 
-    <div class="section-heading">
-      <div>
-        <h2 id="payment-methods-heading">طرق الدفع المتاحة</h2>
-        <p>تُحمّل البنوك ونقاط البيع من بيانات النظام؛ ولا تُعرض بيانات الحساب البنكي السرية.</p>
-      </div>
-      <span class="count-badge">{{ paymentOptions().length }} خيار</span>
-    </div>
-
-    @if (loading()) {
-      <div class="state-panel" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>جارٍ تحميل خيارات الدفع...</span>
-      </div>
-    } @else if (errorMessage()) {
-      <div class="state-panel error-panel" role="alert">
-        <p>{{ errorMessage() }}</p>
-        <button type="button" class="retry-button" (click)="loadPaymentOptions()">إعادة المحاولة</button>
-      </div>
-    } @else {
-      @if (cashierPosMissing()) {
-        <div class="notice-panel" role="status">
-          لم تُعثر على نقطة بيع نشطة مرتبطة بحساب الكاشير الحالي. تحقّق من تعيينه في جدول نقاط البيع.
+      @if (menuErrorMessage()) {
+        <div class="state-panel error-panel" role="alert">
+          <span>{{ menuErrorMessage() }}</span>
+          <button type="button" class="retry-button" (click)="loadDepartments()">إعادة المحاولة</button>
         </div>
-      }
-
-      @if (paymentOptions().length === 0) {
-        <div class="state-panel empty-panel" role="status">
-          لا توجد خيارات دفع مهيأة لهذا المصدر حتى الآن.
-        </div>
+      } @else if (menuLoading()) {
+        <div class="state-panel" aria-live="polite">جارٍ تحميل القائمة...</div>
       } @else {
-        <div class="payment-grid" role="group" aria-label="اختيار طريقة الدفع">
-          @for (option of paymentOptions(); track option.id) {
+        <div class="product-grid" aria-label="المنتجات">
+          @for (product of productDepartment$ | async; track product.id) {
             <button
               type="button"
-              class="payment-card"
-              [class.selected]="selectedPaymentOptionId() === option.id"
-              [attr.aria-pressed]="selectedPaymentOptionId() === option.id"
-              (click)="selectPaymentOption(option)"
+              class="product-card"
+              [class.selected]="selectedProduct?.id === product.id"
+              (click)="selectProductChange(product)"
             >
-              <span class="method-icon" aria-hidden="true">
-                {{ option.kind === 'bank' ? '▣' : option.kind === 'pos' ? '⌂' : '⇢' }}
-              </span>
-              <span class="method-copy">
-                <span class="method-name">{{ option.name }}</span>
-                <span class="method-kind">{{ optionKindLabel(option.kind) }}</span>
-                @if (option.isDefault) {
-                  <span class="default-label">نقطة البيع الافتراضية</span>
-                }
-              </span>
-              <span class="selection-mark" aria-hidden="true">
-                {{ selectedPaymentOptionId() === option.id ? '✓' : '' }}
-              </span>
+              @if (product.imageUrl) {
+                <img class="product-image" [src]="productImageUrl(product.imageUrl)" [alt]="product.name" loading="lazy" />
+              } @else {
+                <span class="product-image-placeholder" aria-hidden="true">صورة المنتج</span>
+              }
+              <span class="product-name">{{ product.name }}</span>
             </button>
+          } @empty {
+            <div class="state-panel empty-panel">اختر قسمًا لعرض المنتجات.</div>
           }
         </div>
       }
+    </section>
 
-      <div class="amount-panel">
-        <label class="amount-field">
-          <span>إجمالي الطلب</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            inputmode="decimal"
-            [value]="totalAmount() ?? ''"
-            (input)="setTotalAmount($any($event.target).value)"
-            placeholder="أدخل إجمالي الطلب"
-          />
-        </label>
-        <small>إذا استُدعيت الشاشة من تدفق الطلب، يمكن تمرير الإجمالي في الرابط عبر totalAmount.</small>
-      </div>
+    <aside class="order-sidebar" aria-label="تفاصيل الطلب">
+      <section class="details-panel" aria-labelledby="product-details-heading">
+        <div class="panel-heading">
+          <h2 id="product-details-heading">تفاصيل المنتج</h2>
+          @if (selectedProduct) {
+            <span class="source-badge">{{ selectedProduct.name }}</span>
+          }
+        </div>
 
-      <label class="split-toggle">
-        <input
-          type="checkbox"
-          [checked]="splitMode()"
-          [disabled]="!canSplit()"
-          (change)="setSplitMode($any($event.target).checked)"
-        />
-        <span>تقسيم المبلغ بين البنك ونقطة البيع أو الدفع عند التوصيل</span>
-      </label>
-
-      @if (!canSplit() && paymentOptions().length > 0) {
-        <p class="split-unavailable">يلزم وجود خيار بنكي وخيار آخر على الأقل لاستخدام الدفع المجزأ.</p>
-      }
-
-      @if (splitMode()) {
-        <div class="split-panel">
-          <div class="split-field-grid">
-            <label>
-              <span>الجزء المدفوع عبر البنك</span>
-              <select [value]="bankSplitOptionId() ?? ''" (change)="bankSplitOptionId.set($any($event.target).value)">
-                @for (option of bankOptions(); track option.id) {
-                  <option [value]="option.id">{{ option.name }}</option>
-                }
-              </select>
-            </label>
-            <label>
-              <span>الجزء المتبقي عبر</span>
-              <select [value]="otherSplitOptionId() ?? ''" (change)="otherSplitOptionId.set($any($event.target).value)">
-                @for (option of otherOptions(); track option.id) {
-                  <option [value]="option.id">{{ option.name }}</option>
-                }
-              </select>
-            </label>
-            <label>
-              <span>مبلغ البنك</span>
-              <input
-                type="number"
-                min="0"
-                [max]="totalAmount() ?? 0"
-                step="0.01"
-                inputmode="decimal"
-                [value]="bankSplitAmount()"
-                (input)="setBankSplitAmount($any($event.target).value)"
-              />
-            </label>
-            <label>
-              <span>المبلغ المتبقي</span>
-              <input type="number" [value]="otherSplitAmount()" readonly />
-            </label>
+        @if (!selectedProduct) {
+          <div class="empty-detail">اختر منتجًا لعرض المقاسات وتحديد الكمية.</div>
+        } @else {
+          <div class="selected-product">
+            @if (selectedProduct.imageUrl) {
+              <img [src]="productImageUrl(selectedProduct.imageUrl)" [alt]="selectedProduct.name" />
+            }
+            <div>
+              <h3>{{ selectedProduct.name }}</h3>
+              <p>{{ selectedProduct.description }}</p>
+            </div>
           </div>
-          @if (!splitIsValid()) {
-            <p class="split-hint" role="status">أدخل إجماليًا أكبر من صفر، واجعل مبلغ البنك أقل من الإجمالي حتى يبقى مبلغ للطريقة الثانية.</p>
+
+          @if (sizesLoading()) {
+            <div class="empty-label" aria-live="polite">جارٍ تحميل المقاسات...</div>
           } @else {
-            <p class="split-summary" role="status">
-              {{ bankSplitAmount() | number:'1.0-2' }} عبر البنك، و{{ otherSplitAmount() | number:'1.0-2' }} عبر الطريقة الثانية.
-            </p>
+            <div class="size-list" role="radiogroup" aria-label="اختيار المقاس">
+              @for (choice of selectedProductSizes(); track choice.id) {
+                <label class="size-option" [class.active]="selectedSize?.id === choice.id">
+                  <input
+                    type="radio"
+                    name="product-size"
+                    [value]="choice"
+                    [ngModel]="selectedSize"
+                    (ngModelChange)="changeRadioButton(selectedProduct!, choice)"
+                  />
+                  <span>{{ choice.description }}</span>
+                  <strong>{{ choice.basePrice }} ريال</strong>
+                </label>
+              } @empty {
+                <p class="empty-label">لا توجد مقاسات لهذا المنتج.</p>
+              }
+            </div>
           }
+
+          @if (selectedSize) {
+            <div class="quantity-row">
+              <span class="quantity-label">الكمية</span>
+              <div class="counter">
+                <button type="button" class="counter-button" (click)="decrementQuantity(selectedProduct!, selectedSize)" [disabled]="countSelected <= 0">−</button>
+                <input
+                  type="number"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  aria-label="كمية المنتج المحدد"
+                  [(ngModel)]="countSelected"
+                  (change)="setSelectedQuantity($any($event.target).value)"
+                />
+                <button type="button" class="counter-button" (click)="incrementQuantity(selectedProduct!, selectedSize)" [disabled]="countSelected >= 1000">+</button>
+              </div>
+            </div>
+          }
+        }
+      </section>
+
+      <section class="invoice-panel" aria-label="الفاتورة للعرض">
+        <app-invoice></app-invoice>
+      </section>
+
+      <section class="payment-panel" aria-labelledby="payment-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="payment-heading">طريقة الدفع</h2>
+            <p>تُحمّل الخيارات بحسب مصدر الطلب ونقطة البيع المرتبطة بالمستخدم.</p>
+          </div>
+          <span class="source-badge">{{ sourceLabel() }}</span>
         </div>
-      } @else if (selectedPaymentOption()) {
-        <p class="selection-note" role="status">طريقة الدفع المختارة: {{ selectedPaymentOption()?.name }}</p>
-      }
-    }
-  </section>
+
+        <label class="source-field">
+          <span>مصدر الطلب</span>
+          <select [value]="source()" (change)="changeSource($any($event.target).value)">
+            <option value="cashier">من شاشة الكاشير</option>
+            <option value="session">من الجلسات</option>
+            <option value="online">من الإنترنت</option>
+          </select>
+        </label>
+
+        @if (paymentLoading()) {
+          <div class="state-panel compact-state" aria-live="polite">جارٍ تحميل طرق الدفع...</div>
+        } @else if (errorMessage()) {
+          <div class="state-panel error-panel" role="alert">
+            <span>{{ errorMessage() }}</span>
+            <button type="button" class="retry-button" (click)="loadPaymentOptions()">إعادة المحاولة</button>
+          </div>
+        } @else {
+          @if (cashierPosMissing()) {
+            <div class="notice-panel" role="status">لا توجد نقطة بيع نشطة مرتبطة بالكاشير الحالي؛ يمكنك اختيار الدفع البنكي إذا كان متاحًا.</div>
+          }
+
+          @if (paymentOptions().length === 0) {
+            <div class="state-panel compact-state">لا توجد طرق دفع مهيأة لهذا المصدر.</div>
+          } @else {
+            <div class="payment-grid" role="group" aria-label="اختيار طريقة الدفع">
+              @for (option of paymentOptions(); track option.id) {
+                <button
+                  type="button"
+                  class="payment-card"
+                  [class.selected]="selectedPaymentOptionId() === option.id && !splitMode()"
+                  [attr.aria-pressed]="selectedPaymentOptionId() === option.id && !splitMode()"
+                  (click)="selectPaymentOption(option)"
+                >
+                  <span class="method-icon" aria-hidden="true">{{ option.kind === 'bank' ? '▣' : option.kind === 'pos' ? '⌂' : '⇢' }}</span>
+                  <span class="method-copy">
+                    <span class="method-name">{{ option.name }}</span>
+                    <span class="method-kind">{{ optionKindLabel(option.kind) }}</span>
+                    @if (option.isDefault) {
+                      <span class="default-label">نقطة البيع الافتراضية</span>
+                    }
+                  </span>
+                  <span class="selection-mark" aria-hidden="true">{{ selectedPaymentOptionId() === option.id && !splitMode() ? '✓' : '' }}</span>
+                </button>
+              }
+            </div>
+          }
+
+          <div class="order-total">
+            <span>الإجمالي ({{ totalQuantity() }} صنف)</span>
+            <strong>{{ totalAmount() | number:'1.0-0' }} ريال</strong>
+          </div>
+
+          <label class="split-toggle">
+            <input type="checkbox" [checked]="splitMode()" [disabled]="!canSplit()" (change)="setSplitMode($any($event.target).checked)" />
+            <span>تقسيم المبلغ بين البنك وخيار آخر</span>
+          </label>
+
+          @if (splitMode()) {
+            <div class="split-panel">
+              <label>
+                <span>الجزء البنكي (محاكاة)</span>
+                <select [value]="bankSplitOptionId() ?? ''" (change)="bankSplitOptionId.set($any($event.target).value)">
+                  @for (option of bankOptions(); track option.id) {
+                    <option [value]="option.id">{{ option.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>الجزء المتبقي عبر</span>
+                <select [value]="otherSplitOptionId() ?? ''" (change)="otherSplitOptionId.set($any($event.target).value)">
+                  @for (option of otherOptions(); track option.id) {
+                    <option [value]="option.id">{{ option.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>مبلغ البنك</span>
+                <input type="number" min="1" [max]="totalAmount() - 1" step="1" [value]="bankSplitAmount()" (input)="setBankSplitAmount($any($event.target).value)" />
+              </label>
+              <label>
+                <span>المتبقي</span>
+                <input type="number" [value]="otherSplitAmount()" readonly />
+              </label>
+              @if (splitIsValid()) {
+                <p class="split-summary" role="status">{{ bankSplitAmount() }} ريال للبنك (محاكاة)، و{{ otherSplitAmount() }} ريال للطريقة الثانية.</p>
+              } @else {
+                <p class="split-hint" role="status">أدخل مبلغًا بنكيًا موجبًا وأقل من إجمالي الطلب.</p>
+              }
+            </div>
+          } @else if (selectedPaymentOption()) {
+            <p class="selection-note">طريقة الدفع المختارة: {{ selectedPaymentOption()?.name }}</p>
+          }
+
+          <p class="simulation-notice">محاكاة فقط: نجاح الدفع البنكي يُسجَّل تجريبيًا، ولا يحدث خصم أو اتصال ببوابة دفع حقيقية.</p>
+
+          @if (successMessage()) {
+            <div class="success-panel" role="status">
+              <strong>{{ successMessage() }}</strong>
+              @if (paymentResult()?.simulationReference) {
+                <small>مرجع تجريبي: {{ paymentResult()?.simulationReference }}</small>
+              }
+            </div>
+          }
+
+          <button type="button" class="submit-button" (click)="submitPayment()" [disabled]="!canSubmitPayment()">
+            {{ isSubmitting() ? 'جارٍ حفظ الطلب...' : 'تأكيد الاختيار وحفظ الطلب' }}
+          </button>
+          @if (cartItems().length === 0) {
+            <p class="submit-hint">أضف منتجات إلى الفاتورة أولًا.</p>
+          }
+        }
+      </section>
+    </aside>
+  </div>
 </main>
