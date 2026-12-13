@@ -1,0 +1,106 @@
+<div class="container-menu">
+  <div class="columnOne">
+      <div class="my-container">
+        <div class="department-container">
+            <mat-button-toggle-group
+            [hideSingleSelectionIndicator]="true"
+            class="groupbutton"
+            [(ngModel)]="selectedDepartmentId"
+            (ngModelChange)=" onDepartmentChange($event)"
+              aria-label="Font Style">
+
+              <mat-button-toggle class="department-button" *ngFor="let valueDepartment of KitchenDepartment$ | async" [value]="valueDepartment.id">
+                <p>{{valueDepartment.name}}</p>
+              </mat-button-toggle>
+
+            </mat-button-toggle-group>
+
+        </div>
+
+        <div class="productDepartment">
+            <div>{{token}}</div>
+                   <button mat-raised-button  class="togglebutton"  *ngFor="let valProduct of productDepartment$ | async"
+                   (click)="selectProductChange(valProduct)">
+
+                        <div  class="imagecontainer">
+                          <img class="productimage" [src]="'http://localhost:5172' +  valProduct.imageUrl" width="70" height="70" [alt]="valProduct.name">
+                        </div>
+                        <div class="titlep">
+                          <p>
+                             {{valProduct.name}}
+                          </p>
+                        </div>
+
+                   </button>
+        </div>
+      </div>
+
+      <div class="rowTwo">
+          <!-- <controlmenu></controlmenu> -->
+      </div>
+  </div>
+  <div class="columnTwo">
+
+      <div class="prod-details">
+      @if (selectedProduct != undefined) {
+        <div class="detailsimage">
+           <img [src]="'http://localhost:5172' + selectedProduct.imageUrl" width="70" height="70"  [alt]="selectedProduct.name">
+        </div>
+         <div class="size-counter">
+            <div class="SizeSelects">
+                 <div class="size-options" *ngFor="let choice of productSize$ | async">
+                    <input class="choice"
+                      type="radio"
+                      name="size"
+                      [value]="choice"
+                      (ngModelChange)="changeRadioButton(selectedProduct, choice)"
+                      [id]="'sizeOption'+choice.id"
+                      [(ngModel)]="selectedSize">
+                     <label [for]="'sizeOption'+choice.id"> {{choice.description}}  </label>
+                </div>
+            </div>
+            <div class="counter">
+                <!-- أزرار النقصان والزيادة -->
+                <button  (click)="decrementQuantity(selectedProduct,selectedSize!)"   [disabled]="(selectedSize == undefined) || (countSelected <= 0)" class="btn-minus">-</button>
+                <!-- حقل الإدخال مع ngModel -->
+                <input
+                  type="number"
+                  [(ngModel)]="countSelected"
+                   min="0"
+                  class="counter-input"
+                  aria-colindex="false"
+
+                  >
+
+                <button (click)="incrementQuantity(selectedProduct,selectedSize!)" class="btn-plus" [disabled]="(selectedSize == undefined)">+</button>
+            </div>
+        </div>
+        <div class="detailsSize">
+        @if (selectedSize != undefined) {
+                <table class="product-table">
+                  <tbody>
+                    <tr>
+                      <th>Description</th>
+                      <td>{{selectedSize.description}}</td>
+                    </tr>
+                    <tr>
+                      <th>Quantity</th>
+                      <td>{{selectedSize.quantityInUnit}}</td>
+                    </tr>
+                    <tr>
+                      <th>Price</th>
+                      <td>{{selectedSize.basePrice}}</td>
+                    </tr>
+                  </tbody>
+              </table>
+                  }
+          </div>
+          }
+      </div>
+
+      <div class="bills">
+        <app-invoice class="invoice"></app-invoice>
+      </div>
+   </div>
+</div>
+

@@ -26,9 +26,9 @@ export const appInitializerProviders = [
   //   multi: true,
   // },
   {
-  provide: BASE_URL,
-  useValue: environment.baseUrl,
-},
+    provide: BASE_URL,
+    useValue: environment.baseUrl,
+  },
   {
     provide: APP_INITIALIZER,
     useFactory: TranslateLangServiceFactory,
