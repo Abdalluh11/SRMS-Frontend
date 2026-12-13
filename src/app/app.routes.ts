@@ -40,6 +40,7 @@ import { DepartmentEmployeeManagementComponent } from './routes/department-emplo
 import { BankComponentComponent } from './routes/bank-component/bank-component.component';
 import { UnitOfMeasureComponent } from './routes/unit_of_measure/unit_of_measure.component';
 import { EmployeesComponent } from './routes/employees/employees.component';
+import { EmployeeMealComponent } from './routes/employee-meal/employee-meal.component';
 import { CustomersComponent } from './routes/customers/customers.component';
 import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
@@ -89,6 +90,7 @@ export const routes: Routes = [
       { path: 'bank', component: BankComponentComponent },
       { path: 'unitmeasure', component: UnitOfMeasureComponent },
       { path: 'employees', component: EmployeesComponent },
+      { path: 'employee-meal', component: EmployeeMealComponent },
 
       { path: 'customers', component: CustomersComponent },
 
