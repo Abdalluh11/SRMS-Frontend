@@ -3,13 +3,25 @@
     <div>
       <p class="eyebrow">إدارة الموارد البشرية</p>
       <h1>الموظفون</h1>
-      <p class="subtitle">عرض بيانات الموظفين المسجلة في النظام.</p>
+      <p class="subtitle">إدارة ملفات الموظفين وحسابات الدخول والصلاحيات المرتبطة بها.</p>
     </div>
-    <button class="refresh-button" type="button" (click)="loadEmployees()" [disabled]="loading()">
-      <span aria-hidden="true">↻</span>
-      تحديث القائمة
-    </button>
+    <div class="heading-actions">
+      <button class="refresh-button" type="button" (click)="loadEmployees()" [disabled]="loading()">
+        <span aria-hidden="true">↻</span>
+        تحديث القائمة
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateForm()" [disabled]="lookupsLoading() || departments().length === 0 || roles().length === 0">
+        إضافة موظف
+      </button>
+    </div>
   </header>
+
+  @if (lookupError()) {
+    <div class="lookup-warning" role="status">
+      <span>{{ lookupError() }}</span>
+      <button type="button" (click)="loadLookups()" [disabled]="lookupsLoading()">إعادة تحميل القوائم</button>
+    </div>
+  }
 
   <section class="summary-grid" aria-label="ملخص الموظفين">
     <article class="summary-card">
@@ -17,7 +29,7 @@
       <strong>{{ employees().length }}</strong>
     </article>
     <article class="summary-card">
-      <span class="summary-label">على رأس العمل</span>
+      <span class="summary-label">حسابات نشطة</span>
       <strong>{{ activeCount() }}</strong>
     </article>
     <article class="summary-card">
@@ -30,7 +42,7 @@
     <div class="directory-toolbar">
       <div>
         <h2>دليل الموظفين</h2>
-        <p>ابحث بالاسم أو البريد أو المسمى الوظيفي أو القسم.</p>
+        <p>ابحث بالاسم أو اسم المستخدم أو البريد أو المسمى الوظيفي أو القسم.</p>
       </div>
       <label class="search-field">
         <span class="visually-hidden">بحث في الموظفين</span>
@@ -60,17 +72,19 @@
         <table>
           <thead>
             <tr>
-              <th scope="col">الموظف</th>
+              <th scope="col">الموظف / اسم المستخدم</th>
               <th scope="col">المسمى الوظيفي</th>
               <th scope="col">القسم</th>
               <th scope="col">البريد الإلكتروني</th>
               <th scope="col">رقم الهاتف</th>
+              <th scope="col">الراتب</th>
               <th scope="col">تاريخ التعيين</th>
-              <th scope="col">الحالة</th>
+              <th scope="col">حساب الدخول</th>
+              <th scope="col">الإجراءات</th>
             </tr>
           </thead>
           <tbody>
-            @for (employee of filteredEmployees(); track employee.userId ?? employee.userName) {
+            @for (employee of filteredEmployees(); track $index) {
               <tr>
                 <td>
                   <div class="employee-name">{{ fullName(employee) }}</div>
@@ -78,15 +92,29 @@
                     <div class="secondary-text">{{ employee.userName }}</div>
                   }
                 </td>
-                <td>{{ employee.jobName || '—' }}</td>
+                <td>{{ jobNameLabel(employee.jobName) }}</td>
                 <td>{{ employee.departmentName || '—' }}</td>
                 <td>{{ employee.email || '—' }}</td>
-                <td>{{ employee.phoneNumber || '—' }}</td>
+                <td>{{ phone(employee) }}</td>
+                <td>{{ employee.salary == null ? '—' : (employee.salary | number: '1.0-0') }}</td>
                 <td>{{ employee.hireDate ? (employee.hireDate | date: 'yyyy/MM/dd') : '—' }}</td>
                 <td>
                   <span class="status-pill" [class.status-active]="employee.isActive === true">
-                    {{ employee.isActive === true ? 'نشط' : employee.isActive === false ? 'غير نشط' : 'غير محدد' }}
+                    {{ employee.isActive === true ? 'نشط' : employee.isActive === false ? 'موقوف' : 'غير محدد' }}
                   </span>
+                  @if (employee.roleName) {
+                    <div class="secondary-text">{{ employee.roleName }}</div>
+                  }
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="text-button" type="button" (click)="openEditForm(employee)" [disabled]="!employee.userId || deletingId() === employee.userId">
+                      تعديل
+                    </button>
+                    <button class="danger-button" type="button" (click)="deleteEmployee(employee)" [disabled]="!employee.userId || deletingId() === employee.userId">
+                      {{ deletingId() === employee.userId ? 'جارٍ الحذف...' : 'حذف' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -99,3 +127,125 @@
     }
   </section>
 </main>
+
+@if (formVisible()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <section
+      class="employee-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="employee-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-heading">
+        <div>
+          <p class="eyebrow">{{ editingEmployee() ? 'تحديث الملف الوظيفي' : 'حساب موظف جديد' }}</p>
+          <h2 id="employee-form-title">{{ editingEmployee() ? 'تعديل بيانات الموظف' : 'إضافة موظف' }}</h2>
+        </div>
+        <button class="icon-button" type="button" (click)="closeForm()" [disabled]="saving()" aria-label="إغلاق">×</button>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="saveEmployee()" novalidate>
+        @if (formError()) {
+          <div class="form-error" role="alert">{{ formError() }}</div>
+        }
+        @if (loadingDetails()) {
+          <div class="form-info" role="status">جارٍ تحميل تفاصيل الموظف...</div>
+        }
+
+        <div class="form-grid">
+          <label class="form-field">
+            <span>الاسم الأول <b>*</b></span>
+            <input type="text" formControlName="firstName" autocomplete="given-name" maxlength="255" />
+          </label>
+          <label class="form-field">
+            <span>الاسم الأوسط</span>
+            <input type="text" formControlName="middleName" maxlength="255" />
+          </label>
+          <label class="form-field">
+            <span>اسم العائلة <b>*</b></span>
+            <input type="text" formControlName="lastName" autocomplete="family-name" maxlength="255" />
+          </label>
+          <label class="form-field">
+            <span>اسم المستخدم <b>*</b></span>
+            <input type="text" formControlName="userName" autocomplete="username" maxlength="100" />
+          </label>
+          <label class="form-field">
+            <span>البريد الإلكتروني <b>*</b></span>
+            <input type="email" formControlName="email" autocomplete="email" maxlength="256" />
+          </label>
+          <label class="form-field">
+            <span>رقم الهاتف</span>
+            <input type="tel" formControlName="phone" autocomplete="tel" maxlength="255" />
+          </label>
+          <label class="form-field">
+            <span>القسم <b>*</b></span>
+            <select formControlName="departmentId">
+              <option [ngValue]="null">اختر القسم</option>
+              @for (department of departments(); track department.id) {
+                <option [ngValue]="department.id">{{ department.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="form-field">
+            <span>الراتب</span>
+            <input type="number" min="0" step="1" formControlName="salary" inputmode="numeric" />
+          </label>
+
+          @if (!editingEmployee()) {
+            <label class="form-field">
+              <span>دور النظام <b>*</b></span>
+              <select formControlName="roleId">
+                <option [ngValue]="null">اختر الدور</option>
+                @for (role of roles(); track role.id) {
+                  <option [ngValue]="role.id">{{ role.name }}</option>
+                }
+              </select>
+            </label>
+            <label class="form-field">
+              <span>المسمى الوظيفي <b>*</b></span>
+              <select formControlName="jobName">
+                <option value="OtherEmployee">موظف آخر</option>
+                <option value="Admin">مدير نظام</option>
+                <option value="Cashier">أمين صندوق</option>
+                <option value="DeliveryPerson">مندوب توصيل</option>
+                <option value="InventoryManager">مدير مخزون</option>
+                <option value="ProductionManager">مدير إنتاج</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>كلمة المرور الأولية <b>*</b></span>
+              <input type="password" formControlName="password" autocomplete="new-password" minlength="8" />
+            </label>
+            <label class="form-field">
+              <span>تأكيد كلمة المرور <b>*</b></span>
+              <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+            </label>
+          } @else {
+            <div class="form-field read-only-field">
+              <span>المسمى الوظيفي</span>
+              <strong>{{ jobNameLabel(editingEmployee()?.jobName || null) }}</strong>
+              <small>نوع الوظيفة مرتبط بسجلات تشغيلية؛ تغييره خارج نموذج التعديل العام.</small>
+            </div>
+            <div class="form-field read-only-field">
+              <span>دور النظام</span>
+              <strong>{{ editingEmployee()?.roleName || '—' }}</strong>
+              <small>تغيير الصلاحيات يتم من إدارة الأدوار/المستخدمين.</small>
+            </div>
+            <label class="active-toggle">
+              <input type="checkbox" formControlName="isActive" />
+              <span>حساب الدخول نشط</span>
+            </label>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" (click)="closeForm()" [disabled]="saving()">إلغاء</button>
+          <button class="primary-button" type="submit" [disabled]="saving() || loadingDetails()">
+            {{ saving() ? 'جارٍ الحفظ...' : editingEmployee() ? 'حفظ التعديلات' : 'إنشاء حساب الموظف' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
