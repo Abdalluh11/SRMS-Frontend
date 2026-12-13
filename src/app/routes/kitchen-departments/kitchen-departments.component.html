@@ -1,0 +1,82 @@
+<main class="departments-page" dir="rtl">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">إدارة التشغيل</p>
+      <h1>أقسام المطابخ</h1>
+      <p class="subtitle">كل قسم مرتبط بمطبخ ومخزن فرعي وحساب دخول مستقل، مع عرض منتجاته.</p>
+    </div>
+    <div class="actions">
+      <button class="secondary" type="button" (click)="load()" [disabled]="loading()">↻ تحديث</button>
+      <button class="primary" type="button" (click)="openCreateDialog()" [disabled]="loading() || kitchens().length === 0">＋ إضافة قسم</button>
+    </div>
+  </header>
+
+  <section class="summary-grid">
+    <article><span class="icon">▦</span><div><small>إجمالي الأقسام</small><strong>{{ departments().length }}</strong></div></article>
+    <article><span class="icon green">✓</span><div><small>أقسام نشطة</small><strong>{{ activeCount() }}</strong></div></article>
+    <article><span class="icon amber">◈</span><div><small>المنتجات المرتبطة</small><strong>{{ productCount() }}</strong></div></article>
+  </section>
+
+  @if (noticeMessage()) { <div class="notice">{{ noticeMessage() }} <button type="button" (click)="noticeMessage.set('')">×</button></div> }
+
+  <section class="card">
+    <div class="toolbar">
+      <div><h2>الأقسام المسجلة</h2><p>ابحث بالقسم أو اسم المستخدم أو المطبخ أو المنتج.</p></div>
+      <label class="search">⌕ <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" placeholder="ابحث..." /></label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="state error">{{ errorMessage() }} <button type="button" (click)="load()">إعادة المحاولة</button></div>
+    } @else if (loading()) {
+      <div class="state">جارٍ تحميل الأقسام...</div>
+    } @else if (!departments().length) {
+      <div class="state empty"><strong>لا توجد أقسام مطابخ بعد</strong><span>أضف قسمًا ليتم إنشاء الحساب والمخزن الفرعي تلقائيًا.</span><button class="primary" type="button" (click)="openCreateDialog()" [disabled]="!kitchens().length">إضافة قسم</button></div>
+    } @else if (!filteredDepartments().length) {
+      <div class="state empty">لا توجد نتائج مطابقة للبحث.</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>القسم / الحساب</th><th>المطبخ</th><th>المخزن الفرعي</th><th>المنتجات</th><th>Active</th><th>الإجراءات</th></tr></thead>
+          <tbody>
+            @for (department of filteredDepartments(); track department.id) {
+              <tr>
+                <td><strong>{{ department.name }}</strong><small>{{ department.userName }} · {{ department.email }}</small><em>رقم {{ department.id }}</em></td>
+                <td><span class="pill">{{ kitchenLabel(department) }}</span><small>رقم {{ department.kitchenId }}</small></td>
+                <td><strong>{{ department.subInventoryName || 'غير متوفر' }}</strong><small>رقم {{ department.subInventoryId }}</small></td>
+                <td><button class="products-link" type="button" (click)="toggleProducts(department.id)">{{ department.products.length }} منتج {{ expandedId() === department.id ? '▲' : '▼' }}</button></td>
+                <td><span class="status" [class.inactive]="!department.isActive"><i></i>{{ department.isActive ? 'Active' : 'متوقف' }}</span></td>
+                <td><div class="row-actions"><button class="edit" type="button" (click)="openEditDialog(department)">تعديل</button><button class="delete" type="button" (click)="deleteDepartment(department)" [disabled]="deletingId() === department.id">{{ deletingId() === department.id ? 'جارٍ...' : 'حذف' }}</button></div></td>
+              </tr>
+              @if (expandedId() === department.id) {
+                <tr class="products-row"><td colspan="6"><div class="products-panel"><strong>منتجات قسم {{ department.name }}</strong>@if (department.products.length) { <div class="product-list">@for (product of department.products; track product.id) { <span class="product-chip">{{ product.name }}</span> }</div> } @else { <span class="muted">لا توجد منتجات مرتبطة بهذا القسم.</span> }</div></td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="footer">عرض {{ filteredDepartments().length }} من {{ departments().length }} قسم · المنتجات تُقرأ من قاعدة البيانات حسب KitchenDepartmentId</footer>
+    }
+  </section>
+
+  @if (dialogOpen()) {
+    <div class="backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()">
+      <section class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header><div><p class="eyebrow">بيانات القسم</p><h2>{{ form.id === null ? 'إضافة قسم جديد' : 'تعديل القسم' }}</h2></div><button type="button" class="close" (click)="closeDialog()">×</button></header>
+        <form (ngSubmit)="saveDepartment()">
+          <div class="dialog-body">
+            <div class="form-grid">
+              <label>اسم القسم *<input name="name" [(ngModel)]="form.name" maxlength="255" required placeholder="مثال: قسم العصائر" /></label>
+              <label>اسم المستخدم *<input name="userName" [(ngModel)]="form.userName" maxlength="100" required autocomplete="username" placeholder="juice-department" /></label>
+              <label>البريد الإلكتروني *<input name="email" type="email" [(ngModel)]="form.email" required autocomplete="email" /></label>
+              <label>المطبخ *<select name="kitchenId" [(ngModel)]="form.kitchenId" required><option [ngValue]="null" disabled>اختر المطبخ</option>@for (kitchen of kitchens(); track kitchen.id) { <option [ngValue]="kitchen.id">{{ kitchen.name }}{{ kitchen.isActive ? '' : ' — متوقف' }}</option> }</select></label>
+              @if (form.id === null) { <label>كلمة المرور *<input name="password" type="password" [(ngModel)]="form.password" minlength="6" required autocomplete="new-password" /></label><label>تأكيد كلمة المرور *<input name="confirmPassword" type="password" [(ngModel)]="form.confirmPassword" minlength="6" required autocomplete="new-password" /></label> }
+            </div>
+            @if (form.id !== null) { <div class="active-setting"><div><strong>Active</strong><small>تعطيل الحساب يمنع الدخول دون حذف السجلات.</small></div><label class="switch"><input name="isActive" type="checkbox" [(ngModel)]="form.isActive" /><span></span><b>{{ form.isActive ? 'مفعّل' : 'متوقف' }}</b></label></div> }
+            @if (formError()) { <div class="form-error">{{ formError() }}</div> }
+          </div>
+          <footer><button class="secondary" type="button" (click)="closeDialog()" [disabled]="saving()">إلغاء</button><button class="primary" type="submit" [disabled]="saving() || !kitchens().length">{{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}</button></footer>
+        </form>
+      </section>
+    </div>
+  }
+</main>
