@@ -1,0 +1,56 @@
+<main class="pos-page" dir="rtl">
+  <header class="page-header">
+    <div><p class="eyebrow">إدارة التشغيل</p><h1>إدارة نقاط البيع</h1><p class="subtitle">إعداد نقاط البيع، توزيع الكاشير، ومتابعة دفعات الطلبات.</p></div>
+    <button class="refresh" type="button" (click)="load()" [disabled]="loading">تحديث البيانات</button>
+  </header>
+
+  <div class="alert error" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="alert success" *ngIf="notice" role="status">{{ notice }}</div>
+
+  <nav class="tabs" aria-label="أقسام إدارة نقاط البيع">
+    <button type="button" [class.active]="pane === 'pos'" (click)="choosePane('pos')">تعريف نقاط البيع <span>{{ data.posSales.length }}</span></button>
+    <button type="button" [class.active]="pane === 'assignments'" (click)="choosePane('assignments')">إسناد الكاشير <span>{{ data.assignments.length }}</span></button>
+    <button type="button" [class.active]="pane === 'payments'" (click)="choosePane('payments')">دفعات الطلبات <span>{{ data.payments.length }}</span></button>
+  </nav>
+
+  <p class="loading" *ngIf="loading">جارٍ تحميل بيانات قاعدة البيانات…</p>
+
+  <section class="panel" *ngIf="pane === 'pos'">
+    <div class="section-heading"><div><h2>تعريف نقاط البيع</h2><p>وسيلة الدفع والحساب والنوع والوصف.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>النوع</th><th>الوصف</th><th>وسيلة الدفع</th><th>الحساب</th><th>الإجراءات</th></tr></thead>
+      <tbody><tr *ngFor="let item of data.posSales"><td>{{ item.id }}</td><td>{{ item.type }}</td><td>{{ item.description }}</td><td>{{ choiceLabel(data.paymentMethods, item.paymentMethodId) }}</td><td>{{ choiceLabel(data.accounts, item.accountId) }}</td><td class="actions"><button type="button" (click)="editPos(item)">تعديل</button><button class="danger" type="button" (click)="deletePos(item)">حذف</button></td></tr>
+      <tr *ngIf="!loading && data.posSales.length === 0"><td colspan="6" class="empty">لا توجد نقاط بيع مسجلة.</td></tr></tbody></table></div>
+    <form class="edit-form" (ngSubmit)="savePos()"><h3>{{ posEditId === null ? 'إضافة نقطة بيع' : 'تعديل نقطة البيع #' + posEditId }}</h3>
+      <div class="fields"><label>النوع<input name="posType" [(ngModel)]="posForm.type" maxlength="255" required></label><label>الوصف<input name="posDescription" [(ngModel)]="posForm.description" maxlength="255" required></label>
+      <label>وسيلة الدفع<select name="paymentMethod" [(ngModel)]="posForm.paymentMethodId" required><option [ngValue]="0">اختر وسيلة الدفع</option><option *ngFor="let item of data.paymentMethods" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label>
+      <label>الحساب<select name="posAccount" [(ngModel)]="posForm.accountId" required><option [ngValue]="0">اختر الحساب</option><option *ngFor="let item of data.accounts" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label></div>
+      <div class="form-actions"><button class="primary" type="submit" [disabled]="saving">{{ posEditId === null ? 'إضافة' : 'حفظ التعديل' }}</button><button type="button" class="secondary" (click)="cancelForms()">إلغاء</button></div>
+    </form>
+  </section>
+
+  <section class="panel" *ngIf="pane === 'assignments'">
+    <div class="section-heading"><div><h2>إسناد الكاشير إلى نقطة بيع</h2><p>تسجيل الكاشير ونقطة البيع وفترة التكليف.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>الكاشير</th><th>نقطة البيع</th><th>بداية التكليف</th><th>نهاية التكليف</th><th>الإجراءات</th></tr></thead>
+      <tbody><tr *ngFor="let item of data.assignments"><td>{{ item.id }}</td><td>#{{ item.cashierId }}</td><td>#{{ item.posId }}</td><td>{{ item.startDate ? (item.startDate | date:'short') : '—' }}</td><td>{{ item.endDate ? (item.endDate | date:'short') : '—' }}</td><td class="actions"><button type="button" (click)="editAssignment(item)">تعديل</button><button class="danger" type="button" (click)="deleteAssignment(item)">حذف</button></td></tr>
+      <tr *ngIf="!loading && data.assignments.length === 0"><td colspan="6" class="empty">لا توجد إسنادات مسجلة.</td></tr></tbody></table></div>
+    <form class="edit-form" (ngSubmit)="saveAssignment()"><h3>{{ assignmentEditId === null ? 'إضافة إسناد' : 'تعديل الإسناد #' + assignmentEditId }}</h3>
+      <div class="fields"><label>الكاشير<select name="cashierId" [(ngModel)]="assignmentForm.cashierId" required><option [ngValue]="0">اختر الكاشير</option><option *ngFor="let item of data.cashiers" [ngValue]="item.id">#{{ item.id }} — {{ item.takeAwayFlag ? 'سفري' : '' }}{{ item.localFlag ? ' محلي' : '' }}</option></select></label>
+      <label>نقطة البيع<select name="assignmentPosId" [(ngModel)]="assignmentForm.posId" required><option [ngValue]="0">اختر نقطة البيع</option><option *ngFor="let item of data.posSales" [ngValue]="item.id">#{{ item.id }} — {{ item.description }}</option></select></label>
+      <label>بداية التكليف<input name="startDate" type="datetime-local" [(ngModel)]="assignmentForm.startDate"></label><label>نهاية التكليف<input name="endDate" type="datetime-local" [(ngModel)]="assignmentForm.endDate"></label></div>
+      <div class="form-actions"><button class="primary" type="submit" [disabled]="saving">{{ assignmentEditId === null ? 'إضافة' : 'حفظ التعديل' }}</button><button type="button" class="secondary" (click)="cancelForms()">إلغاء</button></div>
+    </form>
+  </section>
+
+  <section class="panel" *ngIf="pane === 'payments'">
+    <div class="section-heading"><div><h2>دفعات الطلبات</h2><p>إدارة سجلات الدفع المرتبطة بطلب ونقطة بيع. حذف السجل حذف منطقي.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>الطلب</th><th>نقطة البيع</th><th>التاريخ</th><th>المبلغ</th><th>الوصف</th><th>الإجراءات</th></tr></thead>
+      <tbody><tr *ngFor="let item of data.payments"><td>{{ item.id }}</td><td>#{{ item.orderId }}</td><td>#{{ item.posId }}</td><td>{{ item.paymentDate ? (item.paymentDate | date:'short') : '—' }}</td><td>{{ item.amount | number:'1.0-0' }}</td><td>{{ item.description }}</td><td class="actions"><button type="button" (click)="editPayment(item)">تعديل</button><button class="danger" type="button" (click)="deletePayment(item)">حذف</button></td></tr>
+      <tr *ngIf="!loading && data.payments.length === 0"><td colspan="7" class="empty">لا توجد دفعات مسجلة.</td></tr></tbody></table></div>
+    <form class="edit-form" (ngSubmit)="savePayment()"><h3>{{ paymentEditId === null ? 'إضافة دفعة' : 'تعديل الدفعة #' + paymentEditId }}</h3>
+      <div class="fields"><label>الطلب<select name="orderId" [(ngModel)]="paymentForm.orderId" required><option [ngValue]="0">اختر الطلب</option><option *ngFor="let item of data.orders" [ngValue]="item.id">#{{ item.id }} — {{ item.orderDate ? (item.orderDate | date:'short') : '' }}</option></select></label>
+      <label>نقطة البيع<select name="paymentPosId" [(ngModel)]="paymentForm.posId" required><option [ngValue]="0">اختر نقطة البيع</option><option *ngFor="let item of data.posSales" [ngValue]="item.id">#{{ item.id }} — {{ item.description }}</option></select></label>
+      <label>تاريخ الدفع<input name="paymentDate" type="datetime-local" [(ngModel)]="paymentForm.paymentDate"></label><label>المبلغ<input name="amount" type="number" min="1" step="1" [(ngModel)]="paymentForm.amount" required></label><label class="wide">الوصف<input name="paymentDescription" [(ngModel)]="paymentForm.description" maxlength="255" required></label></div>
+      <div class="form-actions"><button class="primary" type="submit" [disabled]="saving">{{ paymentEditId === null ? 'إضافة' : 'حفظ التعديل' }}</button><button type="button" class="secondary" (click)="cancelForms()">إلغاء</button></div>
+    </form>
+  </section>
+</main>
