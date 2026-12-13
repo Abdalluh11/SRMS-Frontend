@@ -20,7 +20,7 @@
       <tr *ngFor="let item of cartItems; let i = index">
         <td>{{ i + 1 }}</td>
         <td>{{ item.product?.name || 'منتج' }}</td>
-        <td>{{ item.productSize?.description || 'مقاس' }}</td>
+        <td>{{ item.productSize?.sizeName || item.productSize?.description || 'مقاس' }}</td>
         <td>{{ item.productSize?.basePrice || 0 }} ريال</td>
         <td>{{ item.quantity }}</td>
         <td>{{ (item.productSize?.basePrice || 0) * item.quantity }} ريال</td>

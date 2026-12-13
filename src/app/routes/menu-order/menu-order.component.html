@@ -92,7 +92,7 @@
                     [ngModel]="selectedSize"
                     (ngModelChange)="changeRadioButton(selectedProduct!, choice)"
                   />
-                  <span>{{ choice.description }}</span>
+                  <span>{{ choice.sizeName || choice.description }}</span>
                   <strong>{{ choice.basePrice }} ريال</strong>
                 </label>
               } @empty {

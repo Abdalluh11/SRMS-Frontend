@@ -25,7 +25,7 @@ export interface BankFormDto {
   accountNumberBank?: string | null;
   paymentMethodId?: number | null;
   name?: string | null;
-  image?: File | any;
+  image?: any;
 }
 
 export interface BankFormDtoRequest extends BankFormDto {
@@ -156,6 +156,7 @@ export interface Product {
 
 export interface ProductSize {
   id: number;
+  sizeName?: string;
   description: string;
   quantityInUnit: number;
   basePrice: number;
