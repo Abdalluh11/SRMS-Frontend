@@ -43,7 +43,9 @@ import { EmployeesComponent } from './routes/employees/employees.component';
 import { CustomersComponent } from './routes/customers/customers.component';
 import { DashboardComponent } from './routes/dashboard/dashboard.component';
 import { MockResourcePageComponent } from './routes/mock-resource-page/mock-resource-page.component';
+
 import { ProductsComponent } from './routes/products/products.component';
+import { SuppliersComponent } from './routes/suppliers/suppliers.component';
 // import { DepartmentEmpComponent } from './routes/departmentemp/department-emp/department-emp.component';
 import { SessionManagementComponent } from './routes/sessions/session-management.component';
 
@@ -60,6 +62,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'products', component: ProductsComponent },
       { path: 'inventory', component: MockResourcePageComponent, data: { screenKey: 'inventory' } },
+      { path: 'suppliers', component: SuppliersComponent },
       { path: 'orders', component: MockResourcePageComponent, data: { screenKey: 'orders' } },
       { path: 'kitchen', component: MockResourcePageComponent, data: { screenKey: 'kitchen' } },
       {
