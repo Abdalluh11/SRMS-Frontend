@@ -16,14 +16,15 @@
   <p class="loading" *ngIf="loading">جارٍ تحميل بيانات قاعدة البيانات…</p>
 
   <section class="panel" *ngIf="pane === 'pos'">
-    <div class="section-heading"><div><h2>تعريف نقاط البيع</h2><p>وسيلة الدفع والحساب والنوع والوصف.</p></div></div>
+    <div class="section-heading"><div><h2>تعريف نقاط البيع</h2><p>اختر المحلي أو السفري؛ تُنشأ نقطة الدفع والحساب تلقائيًا. نقاط الأونلاين تُنشأ مع البنك.</p></div></div>
     <div class="table-wrap"><table><thead><tr><th>#</th><th>النوع</th><th>الوصف</th><th>وسيلة الدفع</th><th>الحساب</th><th>الإجراءات</th></tr></thead>
-      <tbody><tr *ngFor="let item of data.posSales"><td>{{ item.id }}</td><td>{{ item.type }}</td><td>{{ item.description }}</td><td>{{ choiceLabel(data.paymentMethods, item.paymentMethodId) }}</td><td>{{ choiceLabel(data.accounts, item.accountId) }}</td><td class="actions"><button type="button" (click)="editPos(item)">تعديل</button><button class="danger" type="button" (click)="deletePos(item)">حذف</button></td></tr>
+      <tbody><tr *ngFor="let item of data.posSales"><td>{{ item.id }}</td><td>{{ posTypeLabel(item.type) }}</td><td>{{ item.description }}</td><td>{{ choiceLabel(data.paymentMethods, item.paymentMethodId) }}</td><td>{{ choiceLabel(data.accounts, item.accountId) }}</td><td class="actions"><button type="button" (click)="editPos(item)">تعديل</button><button class="danger" type="button" (click)="deletePos(item)">حذف</button></td></tr>
       <tr *ngIf="!loading && data.posSales.length === 0"><td colspan="6" class="empty">لا توجد نقاط بيع مسجلة.</td></tr></tbody></table></div>
     <form class="edit-form" (ngSubmit)="savePos()"><h3>{{ posEditId === null ? 'إضافة نقطة بيع' : 'تعديل نقطة البيع #' + posEditId }}</h3>
-      <div class="fields"><label>النوع<input name="posType" [(ngModel)]="posForm.type" maxlength="255" required></label><label>الوصف<input name="posDescription" [(ngModel)]="posForm.description" maxlength="255" required></label>
-      <label>وسيلة الدفع<select name="paymentMethod" [(ngModel)]="posForm.paymentMethodId" required><option [ngValue]="0">اختر وسيلة الدفع</option><option *ngFor="let item of data.paymentMethods" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label>
-      <label>الحساب<select name="posAccount" [(ngModel)]="posForm.accountId" required><option [ngValue]="0">اختر الحساب</option><option *ngFor="let item of data.accounts" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label></div>
+      <div class="fields"><label>النوع<select name="posType" [(ngModel)]="posForm.type" required><option value="">اختر نوع نقطة البيع</option><option value="local">محلي</option><option value="takeaway">سفري</option><option *ngIf="posEditId !== null && posForm.type === 'online'" value="online">أونلاين — بنك</option></select></label><label>الوصف<input name="posDescription" [(ngModel)]="posForm.description" maxlength="255" required></label>
+      <ng-container *ngIf="posEditId !== null"><label>نقطة الدفع<select name="paymentMethod" [(ngModel)]="posForm.paymentMethodId" required><option [ngValue]="0">اختر نقطة الدفع</option><option *ngFor="let item of data.paymentMethods" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label>
+      <label>الحساب<select name="posAccount" [(ngModel)]="posForm.accountId" required><option [ngValue]="0">اختر الحساب</option><option *ngFor="let item of data.accounts" [ngValue]="item.id">{{ item.name || ('#' + item.id) }}</option></select></label></ng-container></div>
+      <p class="auto-created" *ngIf="posEditId === null">سيُنشأ حساب ونقطة دفع تلقائيًا ويرتبطان بنقطة البيع. نقاط الأونلاين تُنشأ تلقائيًا عند إضافة بنك.</p>
       <div class="form-actions"><button class="primary" type="submit" [disabled]="saving">{{ posEditId === null ? 'إضافة' : 'حفظ التعديل' }}</button><button type="button" class="secondary" (click)="cancelForms()">إلغاء</button></div>
     </form>
   </section>
