@@ -56,7 +56,7 @@
     "exceljs": "^4.4.0",
     "file-saver": "^2.0.5",
     "moment": "^2.30.0",
-    "moment-timezone": "^0.5.45",
+    "moment-timezone": "^0.6.6",
     "ngx-permissions": "^17.1.0",
     "ngx-progressbar": "^11.1.0",
     "ngx-toastr": "^18.0.0",
